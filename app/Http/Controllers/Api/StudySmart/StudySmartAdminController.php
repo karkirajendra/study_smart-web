@@ -304,17 +304,19 @@ class StudySmartAdminController extends Controller
 
     // ── Students ──────────────────────────────────────────────────────────────
 
-    public function students(): JsonResponse
+    public function students(Request $request): JsonResponse
     {
+        $search = trim((string) $request->query('q', ''));
         $students = User::query()
             ->where('role', User::ROLE_STUDENT)
+            ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%")))
             ->select('id', 'name', 'email', 'created_at')
             ->selectSub(
                 DB::table('ss_user_subjects')->whereColumn('ss_user_subjects.user_id', 'users.id')->selectRaw('count(*)'),
                 'subjects_selected',
             )
             ->orderBy('name')
-            ->paginate(25);
+            ->paginate(min(100, max(5, (int) $request->integer('per_page', 10))));
 
         return response()->json($students);
     }
