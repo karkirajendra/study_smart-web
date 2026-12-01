@@ -27,12 +27,14 @@ class EvaluateStudySmart extends Command
             'deadlines' => $experiments->edfVsFifo($seed + 1),
             'mastery' => $experiments->masteryPredictors($seed + 2),
             'retrieval' => $experiments->retrieval($seed + 3),
+            'horizon' => $experiments->edfHorizonSweep($seed + 10, $seed + 20),
         ];
 
-        $markdown = $this->markdown($results, $seed);
-        $path = storage_path('app/evaluation/evaluation-'.now()->format('Ymd-His').'.md');
+        $stamp = now()->format('Ymd-His');
+        $path = storage_path('app/evaluation/evaluation-'.$stamp.'.md');
         File::ensureDirectoryExists(dirname($path));
-        File::put($path, $markdown);
+        File::put($path, $this->markdown($results, $seed));
+        File::put(storage_path('app/evaluation/evaluation-'.$stamp.'.json'), json_encode($results, JSON_PRETTY_PRINT));
 
         $this->line(json_encode($results, JSON_PRETTY_PRINT));
         $this->info("Report written to {$path}");
@@ -47,6 +49,8 @@ class EvaluateStudySmart extends Command
         $d = $r['deadlines'];
         $m = $r['mastery'];
         $t = $r['retrieval'];
+        $h = $r['horizon'];
+        $tune = collect($h['tuning_missed_by_horizon'])->map(fn ($v, $k) => "| {$k} days | {$v} |")->implode("\n");
 
         return <<<MD
 # StudySmart evaluation report
@@ -73,7 +77,26 @@ Every measured result is reported, including those where a baseline does as well
 | Tasks past their deadline with work left | {$d['edf']['missed_tasks']} | {$d['fifo']['missed_tasks']} |
 | Minutes left after the deadline | {$d['edf']['late_minutes']} | {$d['fifo']['late_minutes']} |
 
+Variant, not in the spec: EDF with spare time filled by the earliest-deadline work: {$d['edf_fill']['missed_tasks']} tasks missed, {$d['edf_fill']['late_minutes']} minutes late.
+
 Profiles: {$d['profiles']} · tasks: {$d['tasks']}. FIFO uses the same 60-minute block rule without the urgency horizon.
+
+## 2b. Urgency horizon for EDF (held-out test)
+
+The horizon was chosen on tuning profiles (seed {$seed}+10) and reported on separate profiles (seed {$seed}+20).
+
+| Horizon (days) | Tasks missed on tuning profiles |
+|---|---|
+{$tune}
+
+Chosen horizon: **{$h['chosen_horizon']} days** (default is {$h['default_horizon']}).
+
+| Held-out measure | EDF, default (2 days) | EDF, chosen ({$h['chosen_horizon']} days) | FIFO |
+|---|---|---|---|
+| Tasks past their deadline with work left | {$h['held_out']['default_edf']['missed_tasks']} | {$h['held_out']['chosen_edf']['missed_tasks']} | {$h['held_out']['fifo']['missed_tasks']} |
+| Minutes left after the deadline | {$h['held_out']['default_edf']['late_minutes']} | {$h['held_out']['chosen_edf']['late_minutes']} | {$h['held_out']['fifo']['late_minutes']} |
+
+Held-out profiles: {$h['held_out']['profiles']} · tasks: {$h['held_out']['tasks']}.
 
 ## 3. Mastery prediction (Algorithm 2): mean absolute error, next quiz score
 

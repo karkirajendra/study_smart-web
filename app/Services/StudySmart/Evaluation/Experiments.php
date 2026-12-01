@@ -62,11 +62,11 @@ final class Experiments
     }
 
     /** @return array<string, mixed> */
-    public function edfVsFifo(int $seed, int $profiles = 30): array
+    public function edfVsFifo(int $seed, int $profiles = 30, int $horizonDays = 2): array
     {
         mt_srand($seed);
         $base = CarbonImmutable::parse('2026-12-01');
-        $totals = ['edf' => ['missed_tasks' => 0, 'late_minutes' => 0], 'fifo' => ['missed_tasks' => 0, 'late_minutes' => 0]];
+        $totals = ['edf' => ['missed_tasks' => 0, 'late_minutes' => 0], 'fifo' => ['missed_tasks' => 0, 'late_minutes' => 0], 'edf_fill' => ['missed_tasks' => 0, 'late_minutes' => 0]];
         $taskCount = 0;
 
         for ($p = 0; $p < $profiles; $p++) {
@@ -76,8 +76,8 @@ final class Experiments
             }
             $taskCount += count($tasks);
             $capacity = mt_rand(90, 150);
-            foreach (['edf', 'fifo'] as $strategy) {
-                $result = $this->simulateWeek($tasks, $capacity, $strategy, $base);
+            foreach (['edf', 'fifo', 'edf_fill'] as $strategy) {
+                $result = $this->simulateWeek($tasks, $capacity, $strategy, $base, $horizonDays);
                 $totals[$strategy]['missed_tasks'] += $result['missed_tasks'];
                 $totals[$strategy]['late_minutes'] += $result['late_minutes'];
             }
@@ -88,6 +88,49 @@ final class Experiments
             'tasks' => $taskCount,
             'edf' => $totals['edf'],
             'fifo' => $totals['fifo'],
+            // Not in the spec: EDF, then spare minutes go to the earliest-deadline work that is not urgent yet.
+            'edf_fill' => $totals['edf_fill'],
+        ];
+    }
+
+    /**
+     * Horizon sweep (spec §6 leaves the urgency horizon as a parameter).
+     * The horizon is chosen on a tuning seed, then reported on a separate held-out seed, so the chosen value
+     * is never scored on the data it was picked from.
+     *
+     * @param  list<int>  $horizons
+     * @return array<string, mixed>
+     */
+    public function edfHorizonSweep(int $tuningSeed, int $testSeed, array $horizons = [1, 2, 3, 5, 7], int $profiles = 200): array
+    {
+        $tuning = [];
+        foreach ($horizons as $h) {
+            $tuning[$h] = $this->edfVsFifo($tuningSeed, $profiles, $h)['edf']['missed_tasks'];
+        }
+        $chosen = min(array_keys($tuning)); // smallest horizon wins ties
+        foreach ($tuning as $h => $missed) {
+            if ($missed < $tuning[$chosen]) {
+                $chosen = $h;
+            }
+        }
+
+        $heldOut = [];
+        foreach (array_unique([2, $chosen]) as $h) {
+            $heldOut[$h] = $this->edfVsFifo($testSeed, $profiles, $h);
+        }
+        $fifo = $heldOut[array_key_first($heldOut)]['fifo'];
+
+        return [
+            'tuning_missed_by_horizon' => $tuning,
+            'chosen_horizon' => $chosen,
+            'default_horizon' => 2,
+            'held_out' => [
+                'default_edf' => $heldOut[2]['edf'],
+                'chosen_edf' => $heldOut[$chosen]['edf'],
+                'fifo' => $fifo,
+                'tasks' => $heldOut[2]['tasks'],
+                'profiles' => $profiles,
+            ],
         ];
     }
 
@@ -238,7 +281,7 @@ final class Experiments
     }
 
     /** @param  list<array{id: string, day: int, remaining: int}>  $tasks */
-    private function simulateWeek(array $tasks, int $capacity, string $strategy, CarbonImmutable $base): array
+    private function simulateWeek(array $tasks, int $capacity, string $strategy, CarbonImmutable $base, int $horizonDays = 2): array
     {
         $remaining = [];
         foreach ($tasks as $t) {
@@ -251,12 +294,27 @@ final class Experiments
             $today = $base->addDays($day);
             $open = array_values(array_filter($tasks, fn ($t) => $remaining[$t['id']] > 0));
 
-            if ($strategy === 'edf') {
-                $plan = (new DeadlineScheduler())->plan(array_map(fn ($t) => [
+            if ($strategy === 'edf' || $strategy === 'edf_fill') {
+                $plan = (new DeadlineScheduler($horizonDays))->plan(array_map(fn ($t) => [
                     'id' => $t['id'], 'deadline' => $base->addDays($t['day'])->toDateString(), 'remaining_minutes' => $remaining[$t['id']],
                 ], $open), $today->toDateString(), $capacity);
                 foreach ($plan['allocations'] as $allocation) {
                     $remaining[$allocation['task_id']] -= $allocation['minutes'];
+                }
+                if ($strategy === 'edf_fill') {
+                    $spare = $capacity - $plan['used_minutes'];
+                    $rest = array_values(array_filter($open, fn ($t) => $remaining[$t['id']] > 0));
+                    usort($rest, fn ($a, $b) => [$a['day'], $a['id']] <=> [$b['day'], $b['id']]);
+                    foreach ($rest as $t) {
+                        foreach (DeadlineScheduler::split($remaining[$t['id']]) as $block) {
+                            if ($block <= $spare) {
+                                $spare -= $block;
+                                $remaining[$t['id']] -= $block;
+                            } else {
+                                break;
+                            }
+                        }
+                    }
                 }
             } else {
                 // First in, first out: creation order, same 60-minute block rule, no urgency horizon.

@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\StudySmart\StudySmartAdminController;
 use App\Http\Controllers\Api\StudySmart\StudySmartCmsAdminController;
 use App\Http\Controllers\Api\StudySmart\StudySmartOpsAdminController;
 use App\Http\Controllers\Api\StudySmart\StudySmartStaffAdminController;
+use App\Http\Controllers\Api\StudySmart\StudySmartEvaluationController;
 use App\Http\Controllers\Api\StudySmart\StudySmartAuthController;
 use App\Http\Controllers\Api\StudySmart\StudySmartController;
 use Illuminate\Support\Facades\Route;
@@ -79,6 +80,12 @@ Route::prefix('studysmart')->name('studysmart.')->group(function () {
                 });
                 Route::get('audit-logs', [StudySmartStaffAdminController::class, 'auditLogs'])
                     ->middleware('studysmart.can:studysmart.audit.view')->name('staff.audit');
+            });
+
+            Route::prefix('evaluation')->middleware('studysmart.can:studysmart.settings.manage')->group(function () {
+                Route::get('reports', [StudySmartEvaluationController::class, 'index'])->name('evaluation.index');
+                Route::get('reports/{name}', [StudySmartEvaluationController::class, 'show'])->name('evaluation.show');
+                Route::post('runs', [StudySmartEvaluationController::class, 'run'])->name('evaluation.run');
             });
 
             Route::get('mail-logs', [StudySmartOpsAdminController::class, 'mailLogs'])->name('mail-logs.index');
