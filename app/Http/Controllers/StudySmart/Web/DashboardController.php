@@ -39,6 +39,7 @@ class DashboardController extends Controller
                 ->orderBy('deadline')->limit(5)->get(['id', 'title', 'deadline', 'remaining_minutes']),
             'has_subjects' => $this->service->selectedSubjectIds($user) !== [],
             'missed' => app(\App\Services\StudySmart\Review\CatchUp::class)->missed($user, now($user->timezone ?? 'UTC')->startOfDay()->toImmutable()),
+            'forecast' => $this->service->forecast($user, now($user->timezone ?? 'UTC')->startOfDay()->toImmutable()),
         ]);
     }
 }

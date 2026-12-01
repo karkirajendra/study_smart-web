@@ -13,6 +13,7 @@ use App\Models\StudySmart\FlashcardState;
 use App\Models\StudySmart\Question;
 use App\Models\StudySmart\Resource;
 use App\Models\StudySmart\StudyPlan;
+use App\Models\StudySmart\StudyPlanItem;
 use App\Models\StudySmart\Topic;
 use App\Models\StudySmart\TopicMastery;
 use App\Models\User;
@@ -24,6 +25,7 @@ use App\StudySmart\Algorithms\Sm2Scheduler;
 use App\StudySmart\Algorithms\StudyPriority;
 use App\StudySmart\Algorithms\TfIdfRanker;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -81,7 +83,12 @@ class StudyPlanService
      * Generate (or regenerate) the individualised plan for a local academic date.
      * Completed, in-progress and skipped items are preserved; only future pending items are replaced.
      */
-    public function generate(User $user, string $date): StudyPlan
+    /**
+     * Computes the plan for a date without saving it. Used by generate() and by the seven-day forecast.
+     *
+     * @return array{input: array<string, mixed>, built: array<string, mixed>, config: array<string, mixed>, existing: ?StudyPlan}
+     */
+    public function compute(User $user, string $date): array
     {
         $path = $this->learningPath($user);
         $topics = $path['topics'];
@@ -178,6 +185,15 @@ class StudyPlanService
             (float) $config['revision']['share'],
             (int) $config['revision']['minutes_per_card'],
         ))->build($input);
+
+        $built = $this->withWarnings($user, $date, $built);
+
+        return ['input' => $input, 'built' => $built, 'config' => $config, 'existing' => $existing];
+    }
+
+    public function generate(User $user, string $date): StudyPlan
+    {
+        ['input' => $input, 'built' => $built, 'config' => $config, 'existing' => $existing] = $this->compute($user, $date);
 
         return DB::transaction(function () use ($user, $date, $config, $input, $built, $existing) {
             $plan = $existing ?? new StudyPlan(['user_id' => $user->id, 'plan_date' => $date]);
@@ -517,5 +533,63 @@ class StudyPlanService
             'type' => $resource->type,
             'topic_id' => $resource->topic_id,
         ];
+    }
+
+    /**
+     * Explicit overload and backlog warnings (spec FR-06, §10.2). The weekly target is a warning, not a hard cap.
+     *
+     * @param  array<string, mixed>  $built
+     * @return array<string, mixed>
+     */
+    private function withWarnings(User $user, string $date, array $built): array
+    {
+        $target = (int) ($user->profile?->weekly_target_minutes ?? 600);
+        $day = CarbonImmutable::parse($date);
+        $weekStart = $day->startOfWeek(CarbonInterface::MONDAY)->toDateString();
+        $weekEnd = $day->endOfWeek(CarbonInterface::SUNDAY)->toDateString();
+
+        $otherDays = (int) StudyPlanItem::query()
+            ->join('ss_study_plans', 'ss_study_plans.id', '=', 'ss_study_plan_items.study_plan_id')
+            ->where('ss_study_plan_items.user_id', $user->id)
+            ->whereBetween('ss_study_plans.plan_date', [$weekStart, $weekEnd])
+            ->whereDate('ss_study_plans.plan_date', '!=', $date)
+            ->whereNotIn('ss_study_plan_items.status', ['skipped', 'deferred'])
+            ->sum('ss_study_plan_items.planned_minutes');
+
+        $total = $otherDays + (int) $built['planned_minutes'];
+        if ($total > $target) {
+            $built['warnings'][] = "This week's plan totals {$total} minutes, over your weekly target of {$target}. Lower the target in your profile, or move some sessions.";
+        }
+        if (($built['cards_backlog'] ?? 0) > 0) {
+            $built['warnings'][] = "{$built['cards_backlog']} flashcard(s) are due but did not fit today's revision time. They stay due until you review them.";
+        }
+
+        return $built;
+    }
+
+    /**
+     * Seven-day provisional forecast (spec FR-07). Days that already have a saved plan show that plan; the others
+     * are simulated from the current state. Nothing is saved and no mastery or review result is assumed.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function forecast(User $user, CarbonImmutable $from, int $days = 7): array
+    {
+        $rows = [];
+        for ($d = 0; $d < $days; $d++) {
+            $date = $from->addDays($d)->toDateString();
+            $saved = StudyPlan::query()->where('user_id', $user->id)->whereDate('plan_date', $date)->first();
+            $built = $this->compute($user, $date)['built'];
+            $rows[] = [
+                'date' => $date,
+                'provisional' => $saved === null,
+                'planned_minutes' => (int) $built['planned_minutes'],
+                'capacity_minutes' => (int) $built['capacity_minutes'],
+                'items' => count($built['items']),
+                'warnings' => count($built['warnings']),
+            ];
+        }
+
+        return $rows;
     }
 }

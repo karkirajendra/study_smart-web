@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\StudySmart\StudyPlanItem;
 use App\Services\StudySmart\StudyPlanService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
@@ -24,6 +25,21 @@ class PlanController extends Controller
         $this->service->generate($request->user(), $data['date']);
 
         return back()->with('status', 'Plan updated for '.$data['date'].'.');
+    }
+
+    /** Moves a pending or in-progress item to another day (spec FR-08). The item is kept as deferred for the record. */
+    public function reschedule(Request $request, StudyPlanItem $item): RedirectResponse
+    {
+        abort_unless($item->user_id === $request->user()->id, 404);
+        abort_unless(in_array($item->status, ['pending', 'in_progress'], true), 422);
+        $data = $request->validate(['date' => ['required', 'date_format:Y-m-d', 'after_or_equal:today']]);
+
+        DB::transaction(function () use ($item, $request, $data) {
+            $item->forceFill(['status' => 'deferred'])->save();
+            $this->service->generate($request->user(), $data['date']);
+        });
+
+        return back()->with('status', "Moved to {$data['date']}. It will appear there if the time fits.");
     }
 
     public function updateItem(Request $request, StudyPlanItem $item): RedirectResponse

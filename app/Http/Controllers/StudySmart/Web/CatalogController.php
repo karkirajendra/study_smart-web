@@ -123,6 +123,24 @@ class CatalogController extends Controller
         ]);
     }
 
+    public function updateTask(Request $request, AcademicTask $task): RedirectResponse
+    {
+        abort_unless($task->user_id === $request->user()->id, 404);
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:190'],
+            'deadline' => ['required', 'date_format:Y-m-d'],
+            'remaining_minutes' => ['required', 'integer', 'between:0,100000'],
+            'status' => ['required', 'in:pending,in_progress,completed'],
+        ]);
+        // Remaining effort of zero means the work is finished, whatever status was sent.
+        if ($data['remaining_minutes'] === 0) {
+            $data['status'] = 'completed';
+        }
+        $task->update($data);
+
+        return back()->with('status', 'Task updated. Regenerate today\'s plan to use the new effort or deadline.');
+    }
+
     public function storeTask(Request $request): RedirectResponse
     {
         $data = $request->validate([

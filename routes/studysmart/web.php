@@ -62,6 +62,9 @@ Route::prefix('studysmart')->name('studysmart.')->group(function () {
 
         Route::get('review/week', [WeeklyReviewController::class, 'show'])->name('review.week');
         Route::post('plan/catch-up', [CatchUpController::class, 'apply'])->name('plan.catch-up');
+        Route::post('plan/items/{item}/reschedule', [PlanController::class, 'reschedule'])->name('plan.reschedule');
+        Route::put('tasks/{task}', [CatalogController::class, 'updateTask'])->name('tasks.update');
+        Route::get('onboarding', \App\Http\Controllers\StudySmart\Web\OnboardingController::class)->name('onboarding');
 
         Route::get('notifications', [NotificationController::class, 'index'])->name('notifications');
         Route::post('notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');

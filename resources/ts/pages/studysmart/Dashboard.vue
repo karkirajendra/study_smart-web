@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
+import AppDatePicker from '@/components/AppDatePicker.vue'
 import { Link, router, usePage } from '@inertiajs/vue3'
 
 interface Components { weakness: number; urgency: number; importance: number; revision: number }
@@ -14,7 +15,7 @@ interface Plan {
 }
 interface Deadline { id: number; title: string; deadline: string; remaining_minutes: number }
 
-const props = defineProps<{ date: string; plan: Plan; due_reviews: number; deadlines: Deadline[]; has_subjects: boolean; missed: { count: number; minutes: number } }>()
+const props = defineProps<{ date: string; plan: Plan; due_reviews: number; deadlines: Deadline[]; has_subjects: boolean; missed: { count: number; minutes: number }; forecast?: unknown[] }>()
 const openWhy = ref<number | null>(null)
 const factors: { key: keyof Components; label: string; hint: string }[] = [
   { key: 'weakness', label: 'Weakness', hint: '100 minus your mastery; unknown topics count as 50' },
@@ -22,6 +23,10 @@ const factors: { key: keyof Components; label: string; hint: string }[] = [
   { key: 'importance', label: 'Importance', hint: 'Set by the content team for this topic' },
   { key: 'revision', label: 'Revision', hint: 'Share of this topic\'s cards that are due' },
 ]
+const forecast = computed(() => (props as unknown as { forecast: { date: string; provisional: boolean; planned_minutes: number; capacity_minutes: number; warnings: number }[] }).forecast ?? [])
+const moveOpen = ref<number | null>(null)
+const moveDate = reactive({ date: '' })
+const move = (item: Item) => { router.post(route('studysmart.plan.reschedule', item.id), { date: moveDate.date }, { preserveScroll: true, onSuccess: () => { moveOpen.value = null } }) }
 const catchUp = () => router.post(route('studysmart.plan.catch-up'), {}, { preserveScroll: true })
 const page = usePage()
 
@@ -51,8 +56,19 @@ const regenerate = () =>
     </div>
 
     <v-alert v-if="!has_subjects" type="info" variant="tonal" class="mb-4">
-      Choose the subjects you are studying to get a plan. <Link :href="route('studysmart.subjects')">Choose subjects</Link>
+      New here? <Link :href="route('studysmart.onboarding')">Follow the setup checklist</Link> to choose subjects, set your time and take a first quiz.
     </v-alert>
+
+    <v-card rounded="lg" variant="outlined" class="mb-4 pa-3">
+      <div class="text-subtitle-2 mb-2">Next seven days <span class="text-caption text-medium-emphasis">(provisional unless a plan is saved)</span></div>
+      <div class="d-flex flex-wrap ga-2">
+        <div v-for="f in forecast" :key="f.date" class="pa-2 rounded-lg bg-surface-variant" style="min-width: 110px">
+          <div class="text-caption">{{ new Date(f.date + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) }}</div>
+          <div class="text-body-2 font-weight-medium">{{ f.planned_minutes }} / {{ f.capacity_minutes }} min</div>
+          <div v-if="f.warnings" class="text-caption text-warning">{{ f.warnings }} warning(s)</div>
+        </div>
+      </div>
+    </v-card>
     <v-alert v-if="plan.capacity_minutes === 0" type="warning" variant="tonal" class="mb-4">
       No study time is set for today. <Link :href="route('studysmart.availability')">Add availability</Link>
     </v-alert>
@@ -96,6 +112,7 @@ const regenerate = () =>
                     <v-btn v-if="item.status === 'pending'" size="small" variant="text" @click="setStatus(item, 'in_progress')">Start</v-btn>
                     <v-btn v-if="item.status === 'pending' || item.status === 'in_progress'" size="small" color="success" variant="tonal" @click="setStatus(item, 'completed')">Done</v-btn>
                     <v-btn v-if="item.status === 'pending' || item.status === 'in_progress'" size="small" variant="text" @click="setStatus(item, 'skipped')">Skip</v-btn>
+                    <v-btn v-if="item.status === 'pending' || item.status === 'in_progress'" size="small" variant="text" @click="moveOpen = item.id">Move</v-btn>
                   </div>
                 </template>
               </v-list-item>
@@ -131,5 +148,19 @@ const regenerate = () =>
         </v-card>
       </v-col>
     </v-row>
+
+    <v-dialog :model-value="moveOpen !== null" max-width="380" @update:model-value="moveOpen = null">
+      <v-card rounded="lg">
+        <v-card-title class="pa-4">Move to another day</v-card-title>
+        <v-card-text>
+          <AppDatePicker v-model="moveDate.date" label="New date" />
+        </v-card-text>
+        <v-card-actions class="pa-4">
+          <v-spacer />
+          <v-btn variant="text" @click="moveOpen = null">Cancel</v-btn>
+          <v-btn color="primary" :disabled="!moveDate.date" @click="move(plan.items.find(i => i.id === moveOpen)!)">Move</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </div>
 </template>
