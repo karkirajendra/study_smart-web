@@ -16,7 +16,20 @@ final class EmailLayout
     /** The built-in logo, used when no email logo is set. */
     public const DEFAULT_LOGO = '/images/studysmart-email-logo.png';
 
-    public static function wrap(string $body, string $subject): string
+    /** Icon badge per email, chosen by template key. Files are in public/images/email. */
+    private const ICONS = [
+        'auth.verify_email' => 'mail',
+        'auth.password_reset' => 'key',
+        'auth.password_changed' => 'shield',
+        'auth.mfa_enabled' => 'shield',
+        'auth.mfa_disabled' => 'alert',
+        'auth.account_locked' => 'lock',
+        'auth.account_deleted' => 'user',
+        'auth.staff_invited' => 'user',
+        'plan.ready' => 'calendar',
+    ];
+
+    public static function wrap(string $body, string $subject, ?string $templateKey = null): string
     {
         $primary = self::colour(SiteSetting::get('brand.primary_color', '#2563eb'));
         $body = self::styleBody($body, $primary);
@@ -33,7 +46,10 @@ final class EmailLayout
 
         $logo = SiteSetting::get('brand.email_logo') ?: SiteSetting::get('brand.logo') ?: self::DEFAULT_LOGO;
 
+        $icon = self::ICONS[$templateKey ?? ''] ?? 'bell';
+
         return view('emails.studysmart', [
+            'icon' => URL::to('/images/email/icon-'.$icon.'.png'),
             'subject' => $subject,
             'preheader' => self::preheader($body),
             'body' => $body,
@@ -56,8 +72,8 @@ final class EmailLayout
      */
     public static function styleBody(string $html, string $primary): string
     {
-        $button = fn (string $href, string $label) => '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 22px;"><tr><td style="background:'.$primary.';border-radius:10px;">'
-            .'<a href="'.$href.'" style="display:inline-block;padding:13px 24px;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;">'.$label.'</a></td></tr></table>';
+        $button = fn (string $href, string $label) => '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;"><tr><td style="background-color:'.$primary.';background-image:linear-gradient(120deg,'.$primary.',#7c3aed);border-radius:14px;">'
+            .'<a href="'.$href.'" style="display:inline-block;padding:15px 30px;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;letter-spacing:0.01em;">'.$label.' &rarr;</a></td></tr></table>';
 
         $html = preg_replace_callback(
             '#<p>\s*<a\s+href="([^"]+)"[^>]*>(.*?)</a>\s*</p>#is',

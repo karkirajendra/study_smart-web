@@ -109,7 +109,7 @@ final class EmailTemplates
 
         return [
             'subject' => $subject,
-            'html' => EmailLayout::wrap(strtr($body, $replace), $subject),
+            'html' => EmailLayout::wrap(strtr($body, $replace), $subject, $key),
         ];
     }
 

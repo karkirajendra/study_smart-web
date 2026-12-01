@@ -46,7 +46,7 @@ class StudySmartDesignAndAccessTest extends TestCase
 
         $this->assertStringContainsString('<table role="presentation"', $rendered['html']);
         $this->assertStringContainsString('studysmart-email-logo.png', $rendered['html']);
-        $this->assertStringContainsString('border-radius:10px', $rendered['html'], 'link-only paragraph becomes a button');
+        $this->assertStringContainsString('border-radius:14px', $rendered['html'], 'link-only paragraph becomes a button');
         $this->assertStringContainsString('StudySmart', $rendered['html']);
     }
 
@@ -58,7 +58,7 @@ class StudySmartDesignAndAccessTest extends TestCase
 
         $html = EmailTemplates::render('plan.ready', ['name' => 'Asha', 'date' => '2026-12-02', 'item_count' => 3, 'minutes' => 120])['html'];
 
-        $this->assertStringContainsString('background:#0f766e', $html);
+        $this->assertStringContainsString('background-color:#0f766e', $html);
         $this->assertStringContainsString('Love from the Dean office', $html);
     }
 

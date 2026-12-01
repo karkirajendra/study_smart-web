@@ -120,6 +120,7 @@ Route::prefix('studysmart')->name('studysmart.')->group(function () {
                 ->middleware('studysmart.can:studysmart.users.manage')->name('students.sign-in-link');
 
             Route::get('email-templates', [StudySmartAdminController::class, 'emailTemplates'])->name('emails.index');
+            Route::get('email-templates/{key}/preview', [StudySmartAdminController::class, 'emailPreview'])->where('key', '[a-z_.]+')->name('emails.preview');
             Route::put('email-templates/{key}', [StudySmartAdminController::class, 'updateEmailTemplate'])->where('key', '[a-z_.]+')->name('emails.update');
             Route::delete('email-templates/{key}', [StudySmartAdminController::class, 'resetEmailTemplate'])->where('key', '[a-z_.]+')->name('emails.reset');
 

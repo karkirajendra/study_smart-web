@@ -378,6 +378,20 @@ class StudySmartAdminController extends Controller
         return response()->json(['data' => $rows]);
     }
 
+    /** The full email as a student receives it (layout included), filled with sample values. */
+    public function emailPreview(string $key): JsonResponse
+    {
+        abort_unless(array_key_exists($key, \App\Services\StudySmart\Mail\EmailTemplates::defaults()), 404);
+        $sample = [
+            'name' => 'Asha Rai', 'url' => 'https://studysmart.example/verify/sample', 'changed_at' => now()->format('j M Y, H:i'),
+            'date' => now()->addDay()->format('j M Y'), 'item_count' => 4, 'minutes' => 150, 'minutes_left' => 15,
+            'role' => 'Content manager', 'minutes_lock' => 15,
+        ];
+        $rendered = \App\Services\StudySmart\Mail\EmailTemplates::render($key, $sample);
+
+        return response()->json(['subject' => $rendered['subject'], 'html' => $rendered['html']]);
+    }
+
     public function updateEmailTemplate(Request $request, string $key): JsonResponse
     {
         $default = EmailTemplates::defaults()[$key] ?? abort(404);
