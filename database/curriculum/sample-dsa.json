@@ -1,0 +1,34 @@
+{
+  "_notice": "SAMPLE ONLY. Replace with content reviewed by your teacher before use (spec 13.1).",
+  "subjects": [
+    {
+      "slug": "data-structures-sample",
+      "name": "Data Structures (sample)",
+      "description": "A small reviewed-format example.",
+      "topics": [
+        {
+          "title": "Arrays",
+          "estimated_minutes": 60,
+          "importance": 80,
+          "keywords": "array index contiguous memory",
+          "questions": [
+            {"question": "Access time for an array element by index?", "options": ["O(1)", "O(n)", "O(log n)"], "correct_option": 0}
+          ],
+          "flashcards": [{"prompt": "Cost of inserting into a full array?", "answer": "Usually O(n): resize and copy."}],
+          "resources": [{"title": "Arrays overview", "description": "Indexing and memory layout.", "tags": "array index memory", "type": "notes", "licence": "Authored for StudySmart"}]
+        },
+        {
+          "title": "Linked Lists",
+          "estimated_minutes": 45,
+          "importance": 70,
+          "keywords": "linked list pointer node",
+          "prerequisites": ["Arrays"],
+          "questions": [
+            {"question": "What does each node store?", "options": ["Only a value", "A value and a next pointer"], "correct_option": 1}
+          ],
+          "resources": [{"title": "Linked list basics", "description": "Nodes and pointers.", "tags": "linked list node pointer", "type": "notes", "licence": "Authored for StudySmart"}]
+        }
+      ]
+    }
+  ]
+}

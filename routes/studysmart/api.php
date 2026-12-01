@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\StudySmart\StudySmartCmsAdminController;
 use App\Http\Controllers\Api\StudySmart\StudySmartOpsAdminController;
 use App\Http\Controllers\Api\StudySmart\StudySmartStaffAdminController;
 use App\Http\Controllers\Api\StudySmart\StudySmartEvaluationController;
+use App\Http\Controllers\Api\StudySmart\StudySmartRelevanceController;
 use App\Http\Controllers\Api\StudySmart\StudySmartAuthController;
 use App\Http\Controllers\Api\StudySmart\StudySmartController;
 use Illuminate\Support\Facades\Route;
@@ -86,6 +87,12 @@ Route::prefix('studysmart')->name('studysmart.')->group(function () {
                 Route::get('reports', [StudySmartEvaluationController::class, 'index'])->name('evaluation.index');
                 Route::get('reports/{name}', [StudySmartEvaluationController::class, 'show'])->name('evaluation.show');
                 Route::post('runs', [StudySmartEvaluationController::class, 'run'])->name('evaluation.run');
+            });
+
+            Route::prefix('relevance')->middleware('studysmart.can:studysmart.content.manage')->group(function () {
+                Route::get('queue', [StudySmartRelevanceController::class, 'queue'])->name('relevance.queue');
+                Route::post('judgements', [StudySmartRelevanceController::class, 'judge'])->name('relevance.judge');
+                Route::get('summary', [StudySmartRelevanceController::class, 'summary'])->name('relevance.summary');
             });
 
             Route::get('mail-logs', [StudySmartOpsAdminController::class, 'mailLogs'])->name('mail-logs.index');
