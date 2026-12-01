@@ -126,6 +126,9 @@ const stopViewing = () => router.post(route('studysmart.impersonate.stop'))
         <slot />
       </v-container>
     </v-main>
+  <!-- Global toast and confirm dialog (same setup as the consultancy portal) -->
+    <Vue3ConfirmDialogBox />
+    <Vue3Notify />
   </v-app>
 </template>
 

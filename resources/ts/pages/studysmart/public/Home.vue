@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { lines, text, useSite } from '../../../composables/useSite'
+import PlannerDemo from '../../../components/PlannerDemo.vue'
 
 interface Feature { title: string; text: string }
 interface Testimonial { name: string; role: string | null; description: string; image_url: string | null; rating: number }
@@ -9,6 +10,25 @@ interface Popup { id: number; title: string; body: string; url: string | null }
 const props = defineProps<{ features: Feature[]; testimonials: Testimonial[]; faqCount: number; sliders: Slide[]; popup: Popup | null }>()
 
 const siteRef = useSite()
+
+// Sections fade and rise in as they scroll into view.
+onMounted(() => {
+  const items = document.querySelectorAll<HTMLElement>('.reveal')
+  if (!('IntersectionObserver' in window)) {
+    items.forEach(el => el.classList.add('is-visible'))
+
+    return
+  }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        e.target.classList.add('is-visible')
+        io.unobserve(e.target)
+      }
+    })
+  }, { threshold: 0.12 })
+  items.forEach(el => io.observe(el))
+})
 const site = computed(() => siteRef.value)
 const flag = (key: string, fallback = true) => (site.value[key] === undefined ? fallback : site.value[key] === '1')
 const tints = ['37, 99, 235', '15, 118, 110', '217, 119, 6', '124, 58, 237']
@@ -147,7 +167,7 @@ onMounted(() => {
     </section>
 
     <!-- Features -->
-    <section class="section">
+    <section class="section reveal">
       <v-container style="max-width: 1200px">
         <div class="section-head text-center mb-12">
           <div class="eyebrow">Why StudySmart</div>
@@ -167,7 +187,7 @@ onMounted(() => {
     </section>
 
     <!-- How it works -->
-    <section v-if="flag('home.show_steps') && steps.length" class="section section-tinted">
+    <section v-if="flag('home.show_steps') && steps.length" class="section section-tinted reveal">
       <v-container style="max-width: 1100px">
         <div class="section-head text-center mb-12">
           <div class="eyebrow">How it works</div>
@@ -182,6 +202,13 @@ onMounted(() => {
             </div>
           </div>
         </div>
+      </v-container>
+    </section>
+
+    <!-- Interactive demo -->
+    <section class="section reveal">
+      <v-container style="max-width: 1100px">
+        <PlannerDemo />
       </v-container>
     </section>
 
@@ -224,7 +251,7 @@ onMounted(() => {
     </v-container>
 
     <!-- Closing call to action -->
-    <section class="section">
+    <section class="section reveal">
       <v-container style="max-width: 1200px">
         <div class="cta-band text-center">
           <div class="cta-orb cta-orb-a" aria-hidden="true" />
@@ -344,6 +371,22 @@ onMounted(() => {
 }
 .section {
   padding-block: 88px;
+}
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 .section-tinted {
   background: rgb(var(--v-theme-on-surface), 0.03);

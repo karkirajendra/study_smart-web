@@ -133,6 +133,9 @@ const copyright = computed(() => text(site.value, 'footer.copyright', `© ${year
         </div>
       </v-container>
     </footer>
+  <!-- Global toast and confirm dialog (same setup as the consultancy portal) -->
+    <Vue3ConfirmDialogBox />
+    <Vue3Notify />
   </v-app>
 </template>
 

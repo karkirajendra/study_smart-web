@@ -132,7 +132,7 @@ class StudySmartStaffAdminController extends Controller
             ->when($data['subject'] ?? null, fn ($q, $s) => $q->where('subject_type', $s))
             ->when($data['from'] ?? null, fn ($q, $f) => $q->whereDate('created_at', '>=', $f))
             ->when($data['to'] ?? null, fn ($q, $t) => $q->whereDate('created_at', '<=', $t))
-            ->orderByDesc('id')->paginate(50);
+            ->orderByDesc('id')->paginate(min(100, max(5, (int) $request->integer('per_page', 10))));
 
         return response()->json($rows);
     }

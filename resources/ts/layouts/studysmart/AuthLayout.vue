@@ -22,6 +22,9 @@ const year = new Date().getFullYear()
         <div class="auth-footer">Secure student access · &copy; {{ year }} StudySmart</div>
       </div>
     </v-main>
+  <!-- Global toast and confirm dialog (same setup as the consultancy portal) -->
+    <Vue3ConfirmDialogBox />
+    <Vue3Notify />
   </v-app>
 </template>
 
