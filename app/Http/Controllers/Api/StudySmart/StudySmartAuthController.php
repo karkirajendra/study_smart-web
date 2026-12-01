@@ -55,6 +55,7 @@ class StudySmartAuthController extends Controller
             'email' => $user->email,
             'role' => $user->role,
             'can_manage_content' => $user->canManageStudySmartContent(),
+            'permissions' => $user->permissionKeys(),
         ];
     }
 }

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\StudySmart\StudySmartAdminController;
 use App\Http\Controllers\Api\StudySmart\StudySmartCmsAdminController;
 use App\Http\Controllers\Api\StudySmart\StudySmartOpsAdminController;
+use App\Http\Controllers\Api\StudySmart\StudySmartStaffAdminController;
 use App\Http\Controllers\Api\StudySmart\StudySmartAuthController;
 use App\Http\Controllers\Api\StudySmart\StudySmartController;
 use Illuminate\Support\Facades\Route;
@@ -67,6 +68,18 @@ Route::prefix('studysmart')->name('studysmart.')->group(function () {
             Route::get('algorithm-configs', [StudySmartAdminController::class, 'algorithmConfigs'])->name('configs.index');
             Route::post('algorithm-configs', [StudySmartAdminController::class, 'storeAlgorithmConfig'])->name('configs.store');
             Route::post('algorithm-configs/{config}/activate', [StudySmartAdminController::class, 'activateAlgorithmConfig'])->name('configs.activate');
+
+            Route::prefix('staff')->group(function () {
+                Route::middleware('studysmart.can:studysmart.users.manage')->group(function () {
+                    Route::get('users', [StudySmartStaffAdminController::class, 'users'])->name('staff.users');
+                    Route::post('users', [StudySmartStaffAdminController::class, 'invite'])->name('staff.invite');
+                    Route::put('users/{user}/role', [StudySmartStaffAdminController::class, 'changeRole'])->name('staff.role');
+                    Route::post('users/{user}/unlock', [StudySmartStaffAdminController::class, 'unlock'])->name('staff.unlock');
+                    Route::get('roles', [StudySmartStaffAdminController::class, 'roles'])->name('staff.roles');
+                });
+                Route::get('audit-logs', [StudySmartStaffAdminController::class, 'auditLogs'])
+                    ->middleware('studysmart.can:studysmart.audit.view')->name('staff.audit');
+            });
 
             Route::get('mail-logs', [StudySmartOpsAdminController::class, 'mailLogs'])->name('mail-logs.index');
 

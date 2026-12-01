@@ -23,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'studysmart.content' => StudySmartContentManager::class,
             'studysmart.auth' => StudySmartAuthenticate::class,
+            'studysmart.can' => \App\Http\Middleware\StudySmart\RequirePermission::class,
         ]);
 
         $middleware->append(TransformApiHeaders::class);

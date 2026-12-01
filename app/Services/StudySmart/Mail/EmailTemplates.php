@@ -61,6 +61,12 @@ final class EmailTemplates
                 'body' => '<p>Hi {{name}},</p><p>Your StudySmart account and study data have been deleted, as you requested. If this was not you, contact us straight away.</p>',
                 'variables' => ['name'],
             ],
+            'auth.staff_invited' => [
+                'name' => 'Staff account invitation',
+                'subject' => 'You have been added to StudySmart as {{role}}',
+                'body' => '<p>Hi {{name}},</p><p>You have been given a StudySmart staff account with the role <strong>{{role}}</strong>. Choose your password with this one-time link:</p><p><a href="{{url}}">Set my password</a></p><p>The link expires after a short time. If you were not expecting this, ignore this email.</p>',
+                'variables' => ['name', 'role', 'url'],
+            ],
             'plan.ready' => [
                 'name' => 'Daily plan ready',
                 'subject' => 'Your study plan for {{date}}',
