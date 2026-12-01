@@ -1,16 +1,50 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 
 interface Feature { title: string; text: string }
 interface Testimonial { name: string; role: string | null; description: string; image_url: string | null; rating: number }
-defineProps<{ features: Feature[]; testimonials: Testimonial[]; faqCount: number }>()
+interface Slide { title: string; summary: string | null; image_url: string | null; url: string | null; button_label: string | null }
+interface Popup { id: number; title: string; body: string; url: string | null }
+const props = defineProps<{ features: Feature[]; testimonials: Testimonial[]; faqCount: number; sliders: Slide[]; popup: Popup | null }>()
 
 const site = computed(() => (usePage().props.site ?? {}) as Record<string, string>)
+
+// A popup is shown once per browser: after it is closed, it stays closed until the popup changes.
+const popupOpen = ref(false)
+const popupKey = () => `studysmart_popup_${props.popup?.id}`
+const closePopup = () => {
+  popupOpen.value = false
+  try {
+    if (props.popup) window.localStorage.setItem(popupKey(), '1')
+  } catch {
+    // Storage unavailable: the popup may show again on the next visit.
+  }
+}
+onMounted(() => {
+  if (!props.popup) return
+  try {
+    popupOpen.value = window.localStorage.getItem(popupKey()) !== '1'
+  } catch {
+    popupOpen.value = true
+  }
+})
 </script>
 
 <template>
   <div>
+    <v-carousel v-if="sliders.length" height="360" hide-delimiter-background show-arrows="hover" cycle interval="6000" class="mb-0">
+      <v-carousel-item v-for="(slide, i) in sliders" :key="i" :src="slide.image_url ?? undefined" cover>
+        <div class="fill-height d-flex align-center justify-center" style="background: rgb(15 23 42 / 45%)">
+          <div class="text-center text-white px-6" style="max-width: 760px">
+            <h2 class="text-h4 font-weight-bold mb-2">{{ slide.title }}</h2>
+            <p v-if="slide.summary" class="text-body-1 mb-4">{{ slide.summary }}</p>
+            <v-btn v-if="slide.url" :href="slide.url" color="white" variant="flat" class="text-black">{{ slide.button_label ?? 'Find out more' }}</v-btn>
+          </div>
+        </div>
+      </v-carousel-item>
+    </v-carousel>
+
     <section class="hero py-16 py-md-24 text-center">
       <v-container style="max-width: 880px">
         <h1 class="text-h3 text-md-h2 font-weight-bold mb-4">{{ site['home.hero_title'] }}</h1>
@@ -47,6 +81,18 @@ const site = computed(() => (usePage().props.site ?? {}) as Record<string, strin
         </v-col>
       </v-row>
     </v-container>
+
+    <v-dialog v-if="popup" v-model="popupOpen" max-width="480" @update:model-value="(v: boolean) => !v && closePopup()">
+      <v-card rounded="lg">
+        <v-card-title class="pa-4 pb-2">{{ popup.title }}</v-card-title>
+        <v-card-text class="text-body-1" style="white-space: pre-wrap">{{ popup.body }}</v-card-text>
+        <v-card-actions class="pa-4 pt-0">
+          <v-spacer />
+          <v-btn variant="text" @click="closePopup">Close</v-btn>
+          <v-btn v-if="popup.url" color="primary" :href="popup.url" @click="closePopup">Open</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </div>
 </template>
 

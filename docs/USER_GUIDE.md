@@ -96,9 +96,42 @@ Staff sign in to the admin app with an account that has a role. Menu items you c
 - **Questions, flashcards, and resources**: each question has a version number. Editing a published question creates a new version, so past attempts keep their original wording.
 - **Curriculum import**: a reviewed file can be loaded with `php artisan studysmart:import-curriculum`. Use a dry run first (see `docs/PRODUCTION.md`).
 
-### 2. Site content
+### 2. Blog, news, notices and galleries
+
+- **Blog posts** and **blog categories**, **news and updates**, and **notices** share one editor. Give each item a title and body, an optional cover image, and a publish date. Leave the publish date empty to show it straight away.
+- **Galleries** hold a cover image and a name. Add **gallery images** and set the gallery's slug in the image's "Gallery (slug)" field to put them in that gallery.
+- Each item has a web address (slug) made from its title. Change it only before publishing, because links may already point to it.
+- Use the switch in the list to publish or unpublish an item without opening it.
+- The public pages are at `/blog`, `/news`, `/notices`, `/gallery`, and `/downloads` on the student site.
+
+### 2a. Media library, downloads and site content
+
+- **Media library**: upload an image or document once, then use **Copy link** to paste its address into any content. Deleting a file breaks any page that still links to it.
+- **Downloads** are documents students can save from `/downloads`.
+- **Sliders**, **popups**, **menu items**, **team**, **our services**, and **certifications** are managed in the same way. Sliders and popups appear on the home page; menu items control the links in the site menus.
+- **Vacancies** (careers) open applications on `/vacancies`. Applicants send their résumé and a cover note. Each one lands in **Messages**.
+
+### 2b. Messages
+
+- **Messages** holds everything sent through the public site: contact-form enquiries and job applications.
+- Filter by type (enquiries or applications) and by status (new, read, replied, archived). Opening a message marks it as read.
+- Add an internal note that only staff can see, and use **Reply by email** to answer. Setting the status to "replied" keeps track of who has been answered.
+
+### 2c. Your profile, password and two-factor sign-in
+
+Open **Profile and security** from the account menu (top right).
+
+- **Profile**: change your name or email. A new email must be verified again.
+- **Password and two-factor**: change your password, which signs out every other device. Set up two-factor sign-in with an authenticator app. Save the recovery codes shown after setup; they are shown once. Create new recovery codes or turn two-factor off with your password.
+- **Devices**: the places you are signed in. Sign out a device you do not recognise. Signing out your own device takes you to the sign-in page.
+- **Activity**: the recent changes you have made, with the time and IP address.
+
+When two-factor sign-in is on, the sign-in page asks for the 6-digit code after your password. Use a recovery code if you cannot use the app.
+
+### 2d. Site content
 
 - **CMS pages**, **FAQs**, **testimonials**, and **site settings** (name, contact details, logo, footer text) are managed here. Changes appear on the public site straight away.
+- Every destructive action asks you to confirm first.
 
 ### 3. Mail
 

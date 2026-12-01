@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\Api\StudySmart\StudySmartAdminController;
 use App\Http\Controllers\Api\StudySmart\StudySmartCmsAdminController;
+use App\Http\Controllers\Api\StudySmart\StudySmartContentController;
+use App\Http\Controllers\Api\StudySmart\StudySmartMessageController;
+use App\Http\Controllers\Api\StudySmart\StudySmartProfileController;
 use App\Http\Controllers\Api\StudySmart\StudySmartOpsAdminController;
 use App\Http\Controllers\Api\StudySmart\StudySmartStaffAdminController;
 use App\Http\Controllers\Api\StudySmart\StudySmartEvaluationController;
@@ -17,10 +20,25 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('studysmart')->name('studysmart.')->group(function () {
     Route::post('auth/login', [StudySmartAuthController::class, 'login'])
         ->middleware('throttle:10,1')->name('auth.login');
+    Route::post('auth/two-factor', [StudySmartAuthController::class, 'twoFactor'])
+        ->middleware('throttle:10,1')->name('auth.two-factor');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('auth/me', [StudySmartAuthController::class, 'me'])->name('auth.me');
         Route::post('auth/logout', [StudySmartAuthController::class, 'logout'])->name('auth.logout');
+
+        // Own profile, password, two-factor sign-in, devices and activity (any signed-in user)
+        Route::prefix('profile')->name('profile.')->group(function () {
+            Route::get('/', [StudySmartProfileController::class, 'show'])->name('show');
+            Route::put('/', [StudySmartProfileController::class, 'update'])->name('update');
+            Route::put('password', [StudySmartProfileController::class, 'changePassword'])->name('password');
+            Route::delete('devices/{token}', [StudySmartProfileController::class, 'revokeDevice'])->name('devices.revoke');
+            Route::get('mfa', [StudySmartProfileController::class, 'mfa'])->name('mfa');
+            Route::post('mfa/begin', [StudySmartProfileController::class, 'mfaBegin'])->name('mfa.begin');
+            Route::post('mfa/confirm', [StudySmartProfileController::class, 'mfaConfirm'])->name('mfa.confirm');
+            Route::post('mfa/recovery-codes', [StudySmartProfileController::class, 'mfaRecoveryCodes'])->name('mfa.codes');
+            Route::delete('mfa', [StudySmartProfileController::class, 'mfaDisable'])->name('mfa.disable');
+        });
 
         // Student
         Route::get('subjects', [StudySmartController::class, 'subjects'])->name('subjects');
@@ -120,6 +138,20 @@ Route::prefix('studysmart')->name('studysmart.')->group(function () {
             Route::post('testimonials', [StudySmartCmsAdminController::class, 'storeTestimonial'])->name('testimonials.store');
             Route::put('testimonials/{testimonial}', [StudySmartCmsAdminController::class, 'updateTestimonial'])->name('testimonials.update');
             Route::delete('testimonials/{testimonial}', [StudySmartCmsAdminController::class, 'destroyTestimonial'])->name('testimonials.destroy');
+
+            // Generic CMS: blogs, news, notices, downloads, media, galleries, sliders, popups, menus, team, services,
+            // certifications, vacancies (types in config/studysmart_cms.php)
+            Route::get('content-types', [StudySmartContentController::class, 'types'])->name('content.types');
+            Route::post('content/upload', [StudySmartContentController::class, 'upload'])->name('content.upload');
+            Route::get('content/{type}', [StudySmartContentController::class, 'index'])->name('content.index');
+            Route::post('content/{type}', [StudySmartContentController::class, 'store'])->name('content.store');
+            Route::put('content-records/{record}', [StudySmartContentController::class, 'update'])->name('content.update');
+            Route::delete('content-records/{record}', [StudySmartContentController::class, 'destroy'])->name('content.destroy');
+
+            // Inbox: enquiries and job applications from the public site
+            Route::get('messages', [StudySmartMessageController::class, 'index'])->name('messages.index');
+            Route::put('messages/{message}', [StudySmartMessageController::class, 'update'])->name('messages.update');
+            Route::delete('messages/{message}', [StudySmartMessageController::class, 'destroy'])->name('messages.destroy');
 
             Route::get('cms-pages', [StudySmartAdminController::class, 'cmsPages'])->name('cms.index');
             Route::post('cms-pages', [StudySmartAdminController::class, 'storeCmsPage'])->name('cms.store');

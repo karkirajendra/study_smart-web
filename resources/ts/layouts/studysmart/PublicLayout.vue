@@ -4,6 +4,9 @@ import { Link, usePage } from '@inertiajs/vue3'
 
 const page = usePage()
 const site = computed(() => (page.props.site ?? {}) as Record<string, string>)
+const sections = computed(() => (page.props.sections ?? []) as { label: string; path: string }[])
+// Menu items from the admin (Site content > Menu items) replace the default header links when there are any.
+const menus = computed(() => (page.props.menus ?? { header: [], footer: [] }) as { header: { title: string; url: string }[]; footer: { title: string; url: string }[] })
 const year = new Date().getFullYear()
 </script>
 
@@ -14,6 +17,16 @@ const year = new Date().getFullYear()
         <Link :href="route('home')" class="d-flex align-center text-decoration-none">
           <img src="/images/studysmart-logo.svg" alt="StudySmart" height="36" />
         </Link>
+        <div class="d-none d-md-flex ga-1 ml-6 flex-wrap">
+          <template v-if="menus.header.length">
+            <v-btn v-for="m in menus.header" :key="m.url + m.title" variant="text" size="small" :href="m.url">{{ m.title }}</v-btn>
+          </template>
+          <template v-else>
+            <v-btn v-for="s in sections" :key="s.path" variant="text" size="small" :href="route('content.index', { path: s.path })">{{ s.label }}</v-btn>
+            <v-btn variant="text" size="small" :href="route('faq')">FAQs</v-btn>
+            <v-btn variant="text" size="small" :href="route('contact')">Contact</v-btn>
+          </template>
+        </div>
         <v-spacer />
         <v-btn variant="text" :href="route('studysmart.login')">Sign in</v-btn>
         <v-btn color="primary" variant="flat" class="ml-2" :href="route('studysmart.register')">Create account</v-btn>
@@ -35,6 +48,8 @@ const year = new Date().getFullYear()
           <v-col cols="12" md="6" class="text-md-right">
             <div class="d-flex flex-wrap ga-4 justify-md-end">
               <Link v-for="p in (page.props.pages as { slug: string; title: string }[] | undefined) ?? []" :key="p.slug" :href="route('studysmart.cms', p.slug)" class="text-body-2">{{ p.title }}</Link>
+              <a v-for="m in menus.footer" :key="m.url + m.title" :href="m.url" class="text-body-2">{{ m.title }}</a>
+              <Link :href="route('contact')" class="text-body-2">Contact us</Link>
             </div>
           </v-col>
         </v-row>

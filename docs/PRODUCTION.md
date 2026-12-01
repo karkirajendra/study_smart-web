@@ -20,6 +20,7 @@ cp .env.example .env            # then edit, see section 3
 php artisan key:generate        # only once, on a new .env
 php artisan migrate --force
 php artisan db:seed --force     # roles and permissions; add the curriculum only after review (section 6)
+php artisan storage:link        # serves uploaded files (media library, downloads, résumés) from storage/app/public
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
@@ -87,7 +88,11 @@ pnpm build
 
 Serve `dist/` from its own host or path. The admin app calls the API at `VITE_API_URL` with a bearer token. It must be served over HTTPS, and its origin must be listed in the backend's CORS settings.
 
-## 6. Curriculum content
+## 6. Uploads
+
+Uploads go to `storage/app/public` and are served through the `public/storage` link. Limits are in `config/studysmart_cms.php` (10 MB, with the allowed image and document types). Back up `storage/app/public` together with the database: the database holds the links, and the files live on disk.
+
+## 7. Curriculum content
 
 `database/curriculum/sample-dsa.json` is **sample content only**. It has not been reviewed by a subject teacher. Before publishing:
 
@@ -95,11 +100,11 @@ Serve `dist/` from its own host or path. The admin app calls the API at `VITE_AP
 2. Dry-run the importer: `php artisan studysmart:import-curriculum --dry-run path/to/file.json`. It refuses cycles in prerequisites and wrong answer indexes, and reports every problem before writing anything.
 3. Import for real with the same command without `--dry-run`, then review the topics in the admin app before turning on publication.
 
-## 7. Backups
+## 8. Backups
 
 `scripts/backup-studysmart.sh` dumps the database with `mysqldump` and checks the table count. Schedule it daily and keep copies off the server. Restore tests must be run on a scratch database, never on production. The restore test has not yet been run on this project; it is an open item.
 
-## 8. Security checklist before launch
+## 9. Security checklist before launch
 
 - HTTPS enforced, with HSTS at the web server.
 - `APP_DEBUG=false`, and the error pages show no stack traces.
@@ -109,7 +114,7 @@ Serve `dist/` from its own host or path. The admin app calls the API at `VITE_AP
 - Logs contain no passwords, tokens, or two-factor secrets (the audit log redacts these).
 - Rate limits are active on sign-in, sign-up, and password reset (10 requests per minute on sign-up; 5 failed sign-ins lock an account for 15 minutes).
 
-## 9. Deploying an update
+## 10. Deploying an update
 
 ```bash
 git pull

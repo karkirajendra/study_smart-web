@@ -27,6 +27,8 @@ class StudySmartAdminApiTest extends TestCase
 
         $this->manager = User::query()->create(['name' => 'Manager', 'email' => 'm@example.test', 'password' => bcrypt('secret-pass'), 'role' => User::ROLE_CONTENT_MANAGER]);
         $this->student = User::query()->create(['name' => 'Student', 'email' => 's@example.test', 'password' => bcrypt('secret-pass'), 'role' => User::ROLE_STUDENT]);
+        // Sign-in requires a verified email, as on the web.
+        $this->manager->forceFill(['email_verified_at' => now()])->save();
     }
 
     public function test_login_issues_a_token_and_rejects_wrong_password(): void

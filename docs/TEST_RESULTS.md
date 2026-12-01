@@ -8,11 +8,11 @@ This record reports what was run and what it showed, including results where the
 
 | Suite | Tests | Assertions | Result |
 | --- | --- | --- | --- |
-| Feature (`tests/Feature/StudySmart`) and Unit (`tests/Unit/StudySmart`) | 131 | 1094 | all pass |
+| Feature (`tests/Feature/StudySmart`) and Unit (`tests/Unit/StudySmart`) | 147 | 1204 | all pass |
 
 Run with: `php vendor/bin/phpunit`
 
-Covered: the planner algorithms (Kahn ordering, deadline ordering, the knapsack selection checked against brute force on small random cases, mastery estimate, the flashcard schedule, daily plan assembly), plan generation and its idempotence, assessment submission applied once, the sign-in lockout, two-factor sign-in with replay protection, password rules, the permission checks on the admin API, the mail templates and queued sending, audit logging, the curriculum importer, and the relevance judging screen.
+Covered (new in this round: CMS records for every type, slugs, uploads and their limits, public pages showing only live records, home sliders and popups, menus, gallery images, the contact form and job applications, the inbox, two-factor sign-in with replay protection and recovery codes, password change revoking other devices, and the profile): the planner algorithms (Kahn ordering, deadline ordering, the knapsack selection checked against brute force on small random cases, mastery estimate, the flashcard schedule, daily plan assembly), plan generation and its idempotence, assessment submission applied once, the sign-in lockout, two-factor sign-in with replay protection, password rules, the permission checks on the admin API, the mail templates and queued sending, audit logging, the curriculum importer, and the relevance judging screen.
 
 **Note on running locally:** `php artisan test` fails in the current development shell, because the PHP it starts has no SQLite driver. The tests are unaffected. Use `php vendor/bin/phpunit` in that shell until the local PHP is set up.
 
@@ -27,6 +27,13 @@ The packages were updated within the Laravel 12 constraint (`laravel/framework` 
 ## 3. Admin front end
 
 `pnpm build` in `study_smart-admin` completes without errors.
+
+## 3b. Browser checks of the admin and public site (this round)
+
+- Admin: all new pages open with no console errors (content types, media, messages, profile tabs, settings).
+- Flow: a blog post created and published in the admin appears on `/blog`; a contact-form message appears in the admin inbox.
+- Public: `/`, `/blog`, a blog post, `/contact`, `/gallery`, `/downloads`, `/notices`, `/vacancies` and `/faq` all return 200 with no console errors.
+- Not yet checked on a phone-sized screen or with a screen reader.
 
 ## 4. Browser walkthrough (Playwright, Chromium)
 
