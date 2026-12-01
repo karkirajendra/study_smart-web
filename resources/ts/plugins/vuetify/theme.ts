@@ -48,6 +48,8 @@ export const themes: Record<string, ThemeDefinition> = {
       'background': '#f7f9fa',
       'on-background': '#0f172a',
       'surface': '#ffffff',
+      'surface-variant': '#eef2f7',
+      'on-surface-variant': '#334155',
       'on-surface': '#0f172a',
 
       // Grey Scale (Slate palette)

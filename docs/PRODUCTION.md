@@ -19,7 +19,7 @@ pnpm install --frozen-lockfile && pnpm build
 cp .env.example .env            # then edit, see section 3
 php artisan key:generate        # only once, on a new .env
 php artisan migrate --force
-php artisan db:seed --force     # roles and permissions; add the curriculum only after review (section 6)
+php artisan db:seed --force     # roles, permissions and site settings (existing values are kept); add the curriculum only after review (section 7)
 php artisan storage:link        # serves uploaded files (media library, downloads, résumés) from storage/app/public
 php artisan config:cache
 php artisan route:cache
@@ -46,6 +46,7 @@ Point the web server's document root at `public/`. Serve the site only over HTTP
 | `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | the sender shown to students |
 | `SANCTUM_STATEFUL_DOMAINS` | the admin app's host, e.g. `admin.studysmart.example.edu` |
 | `CORS_ALLOWED_ORIGINS_PATTERNS` | the admin app's origin, if it is on another host |
+| `STUDYSMART_ADMIN_URL` | the admin app's address, used by "stop viewing as student" |
 | `STUDYSMART_*` | leave at defaults unless the algorithm configuration is changed on purpose |
 
 Keep `.env` out of version control and readable only by the web user. Never print or commit its values.

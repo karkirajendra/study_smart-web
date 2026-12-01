@@ -11,6 +11,9 @@
 return [
     'algorithm_version' => env('STUDYSMART_ALGORITHM_VERSION', 'v1.0'),
 
+    /** Where "stop viewing as student" returns the administrator. */
+    'admin_url' => env('STUDYSMART_ADMIN_URL', 'http://localhost:5174/studysmart'),
+
     'mastery' => [
         'alpha' => (float) env('STUDYSMART_EWMA_ALPHA', 0.40),
         'developing_threshold' => 60.0,

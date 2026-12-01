@@ -8,9 +8,11 @@ use App\Http\Controllers\Controller;
 use App\Models\StudySmart\AcademicTask;
 use App\Models\StudySmart\FlashcardState;
 use App\Models\StudySmart\StudyPlan;
+use App\Services\StudySmart\Dashboard\StudentSummary;
 use App\Services\StudySmart\StudyPlanService;
 use App\Support\StudySmart\PlanPresenter;
 use Illuminate\Http\Request;
+use Carbon\CarbonImmutable;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -40,6 +42,8 @@ class DashboardController extends Controller
             'has_subjects' => $this->service->selectedSubjectIds($user) !== [],
             'missed' => app(\App\Services\StudySmart\Review\CatchUp::class)->missed($user, now($user->timezone ?? 'UTC')->startOfDay()->toImmutable()),
             'forecast' => $this->service->forecast($user, now($user->timezone ?? 'UTC')->startOfDay()->toImmutable()),
+            'summary' => app(StudentSummary::class)->for($user, CarbonImmutable::parse($date)),
+            'greeting' => $user->name,
         ]);
     }
 }

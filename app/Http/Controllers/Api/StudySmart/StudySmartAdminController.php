@@ -42,7 +42,7 @@ class StudySmartAdminController extends Controller
 
     public function overview(): JsonResponse
     {
-        return response()->json(['data' => [
+        return response()->json(['data' => array_merge([
             'subjects' => Subject::query()->count(),
             'published_subjects' => Subject::query()->where('is_published', true)->count(),
             'topics' => Topic::query()->count(),
@@ -53,7 +53,7 @@ class StudySmartAdminController extends Controller
             'assessment_attempts' => AssessmentAttempt::query()->count(),
             'flashcard_reviews' => FlashcardReview::query()->count(),
             'study_plans' => StudyPlan::query()->count(),
-        ]]);
+        ], app(\App\Services\StudySmart\Dashboard\AdminSummary::class)->build())]);
     }
 
     // ── Subjects ──────────────────────────────────────────────────────────────

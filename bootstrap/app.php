@@ -24,11 +24,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'studysmart.content' => StudySmartContentManager::class,
             'studysmart.auth' => StudySmartAuthenticate::class,
             'studysmart.can' => \App\Http\Middleware\StudySmart\RequirePermission::class,
+            'studysmart.not-impersonating' => \App\Http\Middleware\StudySmart\NotWhileImpersonating::class,
         ]);
 
         $middleware->append(TransformApiHeaders::class);
         $middleware->append(SecurityHeaders::class);
-        $middleware->web(append: [HandleInertiaRequests::class]);
+        $middleware->web(append: [HandleInertiaRequests::class, \App\Http\Middleware\StudySmart\MaintenanceMode::class]);
 
         // API clients authenticate with bearer tokens, so they do not send CSRF tokens.
         $middleware->validateCsrfTokens(except: ['api/*']);

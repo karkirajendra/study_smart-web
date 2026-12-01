@@ -6,6 +6,10 @@ StudySmart builds a study plan around your deadlines, the time you have each day
 
 ## Part 1: Students
 
+### 0. Your dashboard
+
+**Today** is your home screen. It shows six numbers: planned minutes today, what you have finished, your study streak, minutes completed this week, flashcards due, and your next deadline. Below these are today's plan (with the reason for each item), your progress in each subject, the next seven days, and upcoming deadlines.
+
 ### 1. Create your account and sign in
 
 1. Open the site and choose **Create account**.
@@ -73,6 +77,10 @@ Open **Password & 2FA** from the account menu.
 - **Export your data.** You can download a copy of your data (profile, plan, progress, and reviews) as a file.
 - **Delete account.** This permanently removes your account and data. It asks you to confirm. Deletion cannot be undone.
 
+### 9b. Notifications
+
+**Notifications** groups your messages by day (today, yesterday, earlier this week, earlier). Each kind has its own icon and colour. Use **Unread** to see only what you have not opened. Opening a notification marks it as read.
+
 ### 10. Weekly availability and changes
 
 Changing your availability or a deadline regenerates the plan for the days affected. Items you have completed or marked in progress are kept.
@@ -88,6 +96,10 @@ Staff sign in to the admin app with an account that has a role. Menu items you c
 | **Student** | Uses the student app only. No access to the admin app. |
 | **Content manager** | Manages subjects, topics, questions, flashcards, resources, FAQs, testimonials, the CMS pages, and the site settings. |
 | **Admin** | Everything a content manager can do, plus staff accounts, roles, the mail templates and mail log, the audit log, the algorithm settings, and the evaluation and relevance screens. |
+
+### 0. Dashboard
+
+The admin home shows activity over the last two weeks (study items completed and new sign-ups), new messages, emails sent and failed, recent sign-ups and messages, and recent changes. A **set-up checklist** lists what a new site still needs: a logo, contact details, a real mail server, a reply-to address, a published subject, two-factor sign-in on an administrator account, and social links. Items not yet done link to the place to fix them.
 
 ### 1. Content
 
@@ -127,6 +139,19 @@ Open **Profile and security** from the account menu (top right).
 - **Activity**: the recent changes you have made, with the time and IP address.
 
 When two-factor sign-in is on, the sign-in page asks for the 6-digit code after your password. Use a recovery code if you cannot use the app.
+
+### 2e. Site settings
+
+Open **Site settings**. Settings are grouped in the side menu, and each has a short hint:
+
+- **General**: site name, tagline, and maintenance mode. When maintenance mode is on, visitors and students see the maintenance message. Staff can still sign in and work.
+- **Logo & colours**: the header logo, a separate logo for emails (a PNG, because email programs do not show SVG), the browser icon, and the primary and accent colours.
+- **Home page**: headline, subheading, the main button, features, "How it works" steps, and which sections show (steps, testimonials, FAQ link).
+- **Contact details**, **Social links**, and **Footer** (text, copyright line, and footer links, one per line as `Label | URL`).
+- **Emails**: sender name, reply-to address, signature, footer note, and whether to show social links.
+- **Search & sharing**: title suffix, description, keywords, the image shared on social media, and whether search engines may index the public pages.
+
+Save once for all changes. The **Unsaved changes** label and the dot next to each section show what is not saved yet.
 
 ### 2d. Site content
 

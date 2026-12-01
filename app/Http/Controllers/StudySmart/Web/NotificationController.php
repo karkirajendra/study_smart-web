@@ -16,18 +16,43 @@ class NotificationController extends Controller
 {
     public function index(Request $request): Response
     {
-        $notifications = AppNotification::query()->where('user_id', $request->user()->id)
-            ->orderByDesc('created_at')->orderByDesc('id')->paginate(30)
-            ->through(fn (AppNotification $n) => [
-                'id' => $n->id,
-                'type' => $n->type,
-                'title' => $n->title,
-                'body' => $n->body,
-                'read' => $n->read_at !== null,
-                'created_at' => $n->created_at?->timezone($request->user()->timezone ?? 'UTC')->format('j M, H:i'),
-            ]);
+        $user = $request->user();
+        $tz = $user->timezone ?? 'UTC';
+        $unreadOnly = $request->boolean('unread');
 
-        return Inertia::render('Notifications', ['notifications' => $notifications]);
+        $query = AppNotification::query()->where('user_id', $user->id);
+        if ($unreadOnly) {
+            $query->whereNull('read_at');
+        }
+
+        $notifications = $query->orderByDesc('created_at')->orderByDesc('id')->paginate(30)
+            ->through(function (AppNotification $n) use ($tz) {
+                $at = $n->created_at?->timezone($tz);
+                $day = $at === null ? 'earlier' : match (true) {
+                    $at->isToday() => 'today',
+                    $at->isYesterday() => 'yesterday',
+                    $at->isCurrentWeek() => 'this_week',
+                    default => 'earlier',
+                };
+
+                return [
+                    'id' => $n->id,
+                    'type' => $n->type,
+                    'title' => $n->title,
+                    'body' => $n->body,
+                    'read' => $n->read_at !== null,
+                    'day' => $day,
+                    'day_label' => $at?->format('j M Y'),
+                    'time' => $at?->format('H:i'),
+                ];
+            });
+
+        $counts = [
+            'unread' => AppNotification::query()->where('user_id', $user->id)->whereNull('read_at')->count(),
+            'total' => AppNotification::query()->where('user_id', $user->id)->count(),
+        ];
+
+        return Inertia::render('Notifications', ['notifications' => $notifications, 'counts' => $counts, 'unreadOnly' => $unreadOnly]);
     }
 
     public function markRead(Request $request, AppNotification $notification): RedirectResponse

@@ -28,6 +28,7 @@ trait MigratesStudySmart
             'database/migrations/2026_12_04_000001_add_explanation_and_completion_time.php',
             'database/migrations/2026_12_05_000001_create_ss_relevance_judgements_table.php',
             'database/migrations/2026_12_06_000001_create_ss_cms_records_and_messages.php',
+            'database/migrations/2026_12_07_000001_add_help_to_site_settings.php',
         ] as $path) {
             (require base_path($path))->up();
         }

@@ -31,6 +31,7 @@ class HandleInertiaRequests extends Middleware
                 'can_manage_content' => $user->canManageStudySmartContent(),
             ] : null],
             'flash' => ['status' => session('status')],
+            'impersonating' => fn () => $request->session()->get(\App\Http\Controllers\StudySmart\Web\ImpersonationController::SESSION_KEY),
             'site' => SiteSetting::values(),
             'menus' => fn () => [
                 'header' => \App\Models\StudySmart\CmsRecord::query()->ofType('menu_item')->where('is_published', true)

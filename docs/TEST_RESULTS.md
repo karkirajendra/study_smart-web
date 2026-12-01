@@ -8,7 +8,7 @@ This record reports what was run and what it showed, including results where the
 
 | Suite | Tests | Assertions | Result |
 | --- | --- | --- | --- |
-| Feature (`tests/Feature/StudySmart`) and Unit (`tests/Unit/StudySmart`) | 148 | 1207 | all pass |
+| Feature (`tests/Feature/StudySmart`) and Unit (`tests/Unit/StudySmart`) | 162 | 1299 | all pass |
 
 Run with: `php vendor/bin/phpunit`
 
@@ -27,6 +27,13 @@ The packages were updated within the Laravel 12 constraint (`laravel/framework` 
 ## 3. Admin front end
 
 `pnpm build` in `study_smart-admin` completes without errors.
+
+## 3a. Design and access checks (latest round)
+
+- Tests added: email layout and branding, site settings sections and seeder, maintenance mode, support sign-in (signed, one-time, audited, blocked for staff and for account changes), student and admin dashboard numbers, notification grouping, settings audit, home page sections.
+- Browser: home page, notices, student dashboard, notifications, admin overview, site settings (logo and colours section), students with "Sign in as" (link opens the student app with the banner). No console errors on these pages.
+- A real bug found and fixed: the plan-item to plan relation used the wrong foreign key, which broke the dashboard on a fresh plan.
+- Not yet checked: phone-sized layout of the new dashboards and the settings page; email rendering in Gmail, Outlook, and Apple Mail.
 
 ## 3b. Browser checks of the admin and public site (this round)
 

@@ -11,7 +11,7 @@ class SiteSetting extends Model
 {
     protected $table = 'ss_site_settings';
 
-    protected $fillable = ['key', 'group', 'value', 'type', 'label'];
+    protected $fillable = ['key', 'group', 'value', 'type', 'label', 'help'];
 
     protected static function booted(): void
     {

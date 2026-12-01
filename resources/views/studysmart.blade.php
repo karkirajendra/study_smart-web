@@ -5,9 +5,25 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ \App\Models\StudySmart\SiteSetting::get('site.name', 'StudySmart') }}</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}" />
-    <meta name="description" content="{{ \App\Models\StudySmart\SiteSetting::get('seo.description') }}" />
+    @php
+        $seo = \App\Models\StudySmart\SiteSetting::values();
+        $siteName = $seo['site.name'] ?? 'StudySmart';
+        $suffix = trim((string) ($seo['seo.title'] ?? ''));
+        $pageTitle = ($title ?? '') !== '' ? trim(($title ?? '').($suffix !== '' ? ' · '.$suffix : '')) : ($suffix !== '' ? $suffix : $siteName);
+        $icon = $seo['brand.favicon'] ?? '';
+        $og = $seo['seo.og_image'] ?? '';
+    @endphp
+    <title>{{ $pageTitle }}</title>
+    <link rel="icon" href="{{ $icon !== '' ? $icon : asset('favicon.svg') }}" />
+    <meta name="description" content="{{ $seo['seo.description'] ?? '' }}" />
+    <meta name="keywords" content="{{ $seo['seo.keywords'] ?? '' }}" />
+    <meta name="robots" content="{{ ($seo['seo.allow_indexing'] ?? '1') === '1' ? 'index,follow' : 'noindex,nofollow' }}" />
+    <meta property="og:site_name" content="{{ $siteName }}" />
+    <meta property="og:title" content="{{ $pageTitle }}" />
+    <meta property="og:description" content="{{ $seo['seo.description'] ?? '' }}" />
+    <meta property="og:type" content="website" />
+    @if ($og !== '')<meta property="og:image" content="{{ $og }}" />@endif
+    <meta name="twitter:card" content="{{ $og !== '' ? 'summary_large_image' : 'summary' }}" />
 
     @routes
     @vite(['resources/css/app.css', 'resources/ts/studysmart.ts'])

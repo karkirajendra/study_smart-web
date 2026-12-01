@@ -12,8 +12,10 @@ use App\Models\User;
 use App\Services\StudySmart\Audit\AuditLogger;
 use App\Services\StudySmart\Auth\LoginThrottle;
 use App\Services\StudySmart\Mail\EmailTemplates;
+use App\Http\Controllers\StudySmart\Web\ImpersonationController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -143,5 +145,23 @@ class StudySmartStaffAdminController extends Controller
     private function roleName(string $key): string
     {
         return (string) Role::query()->where('key', $key)->value('name');
+    }
+
+    /**
+     * A short signed link that opens the student app signed in as this student (support sign-in). Only student
+     * accounts can be opened this way. Every link is audited.
+     */
+    public function signInLink(Request $request, User $user): JsonResponse
+    {
+        abort_unless($user->role === User::ROLE_STUDENT, 422, 'Only student accounts can be opened this way.');
+
+        $url = URL::temporarySignedRoute('studysmart.impersonate', now()->addMinutes(ImpersonationController::LINK_MINUTES), [
+            'user' => $user->id,
+            'by' => $request->user()->id,
+            'nonce' => ImpersonationController::newNonce(),
+        ]);
+        AuditLogger::record($request->user(), 'impersonation.link_created', $user, ['student' => [null, $user->email]]);
+
+        return response()->json(['url' => $url, 'expires_in_minutes' => ImpersonationController::LINK_MINUTES]);
     }
 }

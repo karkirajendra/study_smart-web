@@ -1,3 +1,4 @@
+import 'remixicon/fonts/remixicon.css'
 import type { DefineComponent } from 'vue'
 
 import { createPortalApp } from '@/portal/createPortalApp'

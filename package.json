@@ -69,6 +69,7 @@
     "flatpickr": "^4.6.13",
     "lodash": "^4.18.1",
     "nepali-date-converter": "^3.4.0",
+    "remixicon": "4.9.1",
     "vue-flatpickr-component": "^12.0.0",
     "vue3-confirm-dialog-box": "^1.1.4",
     "vue3-notification": "^0.0.5",

@@ -30,7 +30,7 @@ class StudyPlanItem extends Model
 
     public function plan(): BelongsTo
     {
-        return $this->belongsTo(StudyPlan::class);
+        return $this->belongsTo(StudyPlan::class, 'study_plan_id');
     }
 
     protected function casts(): array

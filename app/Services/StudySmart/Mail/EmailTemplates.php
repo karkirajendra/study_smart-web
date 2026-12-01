@@ -105,9 +105,11 @@ final class EmailTemplates
             $replace['{{'.$name.'}}'] = e((string) $value);
         }
 
+        $subject = strtr($subject, array_map(fn ($v) => (string) $v, $replace));
+
         return [
-            'subject' => strtr($subject, array_map(fn ($v) => (string) $v, $replace)),
-            'html' => strtr($body, $replace),
+            'subject' => $subject,
+            'html' => EmailLayout::wrap(strtr($body, $replace), $subject),
         ];
     }
 

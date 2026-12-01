@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Mail\StudySmart;
 
+use App\Models\StudySmart\SiteSetting;
 use Illuminate\Bus\Queueable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -22,7 +24,13 @@ class StudySmartTemplateMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: $this->subjectLine);
+        $replyTo = SiteSetting::get('email.reply_to');
+
+        return new Envelope(
+            subject: $this->subjectLine,
+            from: new Address(config('mail.from.address'), SiteSetting::get('email.from_name', 'StudySmart')),
+            replyTo: $replyTo !== '' ? [new Address($replyTo)] : [],
+        );
     }
 
     public function content(): Content
