@@ -38,8 +38,8 @@ const typeLabel: Record<string, string> = { learning: 'Study sessions', task: 'T
           <div v-for="d in review.days" :key="d.date" class="d-flex align-center mb-3 ga-3">
             <div class="text-body-2" style="width: 96px">{{ new Date(d.date + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) }}</div>
             <div class="flex-grow-1">
-              <v-progress-linear :model-value="(d.planned / max) * 100" height="8" rounded color="grey-lighten-1" class="mb-1" />
-              <v-progress-linear :model-value="(d.done / max) * 100" height="8" rounded color="success" />
+              <v-progress-linear :model-value="(d.planned / max) * 100" height="8" rounded color="grey-lighten-1" class="mb-1" aria-label="Planned minutes" />
+              <v-progress-linear :model-value="(d.done / max) * 100" height="8" rounded color="success" aria-label="Completed minutes" />
             </div>
             <div class="text-caption text-no-wrap" style="width: 110px; text-align: right">{{ d.done }} / {{ d.planned }} min</div>
           </div>

@@ -58,6 +58,11 @@ const flatpickrConfig = computed(() => {
     altFormat: 'F j, Y',
     appendTo: document.body,
 
+    // flatpickr builds its own visible input; give it the field's accessible name.
+    onReady: (_dates: Date[], _str: string, instance: { altInput?: HTMLInputElement }) => {
+      instance.altInput?.setAttribute('aria-label', props.label || 'Date')
+    },
+
     // On touch devices flatpickr otherwise swaps in a native date input and
     // never builds its calendar; that input is hidden here, so nothing opens.
     disableMobile: true,
@@ -230,6 +235,8 @@ const onModeChange = () => {
       <template #activator="{ props: menuProps }">
         <VTextField
           v-bind="menuProps"
+          role="combobox"
+          :aria-expanded="bsMenuOpen ? 'true' : 'false'"
           :model-value="fieldValue"
           :label="label"
           :placeholder="placeholder"
@@ -360,6 +367,7 @@ const onModeChange = () => {
       :placeholder="placeholder"
       :disabled="disabled"
       class="flat-picker-hidden"
+      :aria-label="label"
       @update:model-value="handleInput"
       @on-open="isCalendarOpen = true; updateThemeClassInCalendar()"
       @on-close="handleClose"

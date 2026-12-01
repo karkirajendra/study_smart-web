@@ -86,7 +86,7 @@ const regenerate = () =>
             <v-card-subtitle>{{ plan.planned_minutes }} of {{ plan.capacity_minutes }} minutes planned · {{ done }} done</v-card-subtitle>
           </v-card-item>
           <v-card-text>
-            <v-progress-linear :model-value="progress" color="success" rounded height="8" class="mb-4" />
+            <v-progress-linear :model-value="progress" color="success" rounded height="8" class="mb-4" aria-label="Plan progress" />
             <v-empty-state v-if="plan.items.length === 0" headline="Nothing scheduled" text="Add subjects or availability, then regenerate." />
             <v-list v-else lines="two" density="comfortable">
               <v-list-item v-for="item in plan.items" :key="item.id" rounded="lg" class="mb-2" :class="{ 'text-decoration-line-through text-medium-emphasis': item.status === 'completed' }">
@@ -102,7 +102,7 @@ const regenerate = () =>
                   <div class="text-caption mb-1">Priority {{ item.priority }} of 100, from four factors:</div>
                   <div v-for="f in factors" :key="f.key" class="mb-1">
                     <div class="d-flex justify-space-between text-caption"><span :title="f.hint">{{ f.label }}</span><span>{{ Math.round(item.explanation[f.key]) }}</span></div>
-                    <v-progress-linear :model-value="item.explanation[f.key]" height="6" rounded color="primary" />
+                    <v-progress-linear :model-value="item.explanation[f.key]" height="6" rounded color="primary" :aria-label="f.label" />
                   </div>
                   <div class="text-caption text-medium-emphasis">Weights: weakness 40%, urgency 30%, importance 20%, revision 10%.</div>
                 </div>

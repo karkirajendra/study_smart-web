@@ -30,7 +30,7 @@ const logout = () => router.post(route('studysmart.logout'))
 <template>
   <v-app>
     <v-app-bar flat border>
-      <v-app-bar-nav-icon @click="drawer = !drawer" />
+      <v-app-bar-nav-icon aria-label="Open navigation menu" @click="drawer = !drawer" />
       <Link :href="route('studysmart.dashboard')" class="d-flex align-center ml-2 text-decoration-none">
         <img src="/images/studysmart-logo.svg" alt="StudySmart" height="34" />
       </Link>
@@ -55,7 +55,7 @@ const logout = () => router.post(route('studysmart.logout'))
     </v-app-bar>
 
     <v-navigation-drawer v-model="drawer" :permanent="$vuetify.display.mdAndUp">
-      <v-list nav density="comfortable">
+      <v-list nav density="comfortable" role="navigation" aria-label="Main">
         <v-list-item
           v-for="item in nav"
           :key="item.name"

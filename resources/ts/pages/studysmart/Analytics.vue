@@ -52,7 +52,7 @@ const props = defineProps<{
             <v-list-item v-for="m in mastery" :key="m.topic" :title="m.topic" :subtitle="`${m.evidence} assessment(s)`">
               <template #append>
                 <div class="d-flex align-center ga-2" style="min-width: 180px">
-                  <v-progress-linear :model-value="m.mastery ?? 0" height="8" rounded :color="(m.mastery ?? 0) >= 80 ? 'success' : (m.mastery ?? 0) >= 60 ? 'info' : 'warning'" />
+                  <v-progress-linear :model-value="m.mastery ?? 0" height="8" rounded aria-label="Mastery" :color="(m.mastery ?? 0) >= 80 ? 'success' : (m.mastery ?? 0) >= 60 ? 'info' : 'warning'" />
                   <span class="text-body-2" style="min-width: 48px; text-align: right">{{ m.mastery === null ? 'unknown' : `${m.mastery}%` }}</span>
                 </div>
               </template>

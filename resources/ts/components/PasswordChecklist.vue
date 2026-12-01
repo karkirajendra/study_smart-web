@@ -31,7 +31,7 @@ const rules = computed(() => [
   padding: 0;
   list-style: none;
   font-size: 0.8125rem;
-  color: rgb(15 23 42 / 58%);
+  color: rgb(15 23 42 / 74%);
 }
 .pw-checklist li {
   display: flex;

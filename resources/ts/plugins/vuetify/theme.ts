@@ -37,8 +37,8 @@ export const themes: Record<string, ThemeDefinition> = {
       "info-darken-1": "#2a63a0",
       "warning": "#f59e0b",        // Amber
       "warning-darken-1": "#d97706",
-      "error": "#ec1e25",          // Maple red
-      "error-darken-1": "#c81419",
+      "error": "#c81419",          // Maple red, darkened for 4.5:1 text contrast on white
+      "error-darken-1": "#a50f13",
       "on-success": "#ffffff",
       "on-info": "#ffffff",
       "on-warning": "#000000",

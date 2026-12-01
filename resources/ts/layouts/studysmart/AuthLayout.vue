@@ -82,7 +82,7 @@ const year = new Date().getFullYear()
 
 .auth-subtitle {
   margin-bottom: 1.5rem;
-  color: rgb(15 23 42 / 58%);
+  color: rgb(15 23 42 / 74%);
   font-size: 0.875rem;
   line-height: 1.5;
 }

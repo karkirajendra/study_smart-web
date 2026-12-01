@@ -12,9 +12,10 @@ defineProps<{ steps: Step[]; complete: boolean }>()
     <v-alert v-if="complete" type="success" variant="tonal" class="mb-4">You are set up. <Link :href="route('studysmart.dashboard')">Go to today's plan</Link></v-alert>
     <v-card rounded="lg" variant="outlined">
       <v-list>
-        <v-list-item v-for="(s, i) in steps" :key="s.key" :title="`${i + 1}. ${s.title}`" :prepend-icon="s.done ? 'ri-checkbox-circle-fill' : 'ri-checkbox-blank-circle-line'" :class="{ 'text-medium-emphasis': s.done }" :href="s.href ?? undefined">
+        <v-list-item v-for="(s, i) in steps" :key="s.key" :title="`${i + 1}. ${s.title}`" :prepend-icon="s.done ? 'ri-checkbox-circle-fill' : 'ri-checkbox-blank-circle-line'" :class="{ 'text-medium-emphasis': s.done }">
           <template #append>
-            <v-chip size="small" :color="s.done ? 'success' : 'default'" variant="tonal">{{ s.done ? 'Done' : 'To do' }}</v-chip>
+            <v-chip size="small" :color="s.done ? 'success' : 'default'" variant="tonal" class="mr-2">{{ s.done ? 'Done' : 'To do' }}</v-chip>
+            <v-btn v-if="s.href" :href="s.href" size="small" variant="text" :aria-label="`Open ${s.title}`">Open</v-btn>
           </template>
         </v-list-item>
       </v-list>
