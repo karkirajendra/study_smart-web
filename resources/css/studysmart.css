@@ -116,3 +116,12 @@ body {
 .v-navigation-drawer .v-list-item--active .v-list-item-title {
   color: rgb(var(--v-theme-primary));
 }
+
+/* Headline figures on dashboards (for example, the admin overview tiles). */
+.ss-stat-value {
+  font-family: var(--ss-font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
