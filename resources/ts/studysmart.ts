@@ -1,3 +1,4 @@
+import '../css/studysmart.css'
 import 'remixicon/fonts/remixicon.css'
 import type { DefineComponent } from 'vue'
 

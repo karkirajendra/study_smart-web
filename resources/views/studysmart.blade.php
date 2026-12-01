@@ -25,11 +25,14 @@
     @if ($og !== '')<meta property="og:image" content="{{ $og }}" />@endif
     <meta name="twitter:card" content="{{ $og !== '' ? 'summary_large_image' : 'summary' }}" />
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap">
+
     @routes
     @vite(['resources/css/app.css', 'resources/ts/studysmart.ts'])
     <style>
-        @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap");
-        body { font-family: "Poppins", sans-serif; background: #f5f7fb; }
+        body { background: #f5f7fb; }
         html.v-theme--dark body { background: #0f172a; color: #e2e8f0; }
     </style>
 </head>

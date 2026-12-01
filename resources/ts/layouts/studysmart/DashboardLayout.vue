@@ -57,7 +57,7 @@ const stopViewing = () => router.post(route('studysmart.impersonate.stop'))
     <v-app-bar flat border color="surface" class="app-bar">
       <v-app-bar-nav-icon aria-label="Open navigation menu" @click="drawer = !drawer" />
       <Link :href="route('studysmart.dashboard')" class="d-flex align-center ml-2 text-decoration-none" aria-label="Today">
-        <img :src="logo" alt="StudySmart" height="30" style="width: auto" />
+        <img :src="logo" alt="StudySmart" width="150" height="30" />
       </Link>
       <v-spacer />
       <v-btn :href="route('studysmart.notifications')" variant="text" :aria-label="`Notifications, ${unread} unread`" class="mr-1">
