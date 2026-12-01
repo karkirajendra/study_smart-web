@@ -1,0 +1,616 @@
+// Student portal dark mode — layered slate surfaces with brand-token accents.
+//
+// Surfaces step up as elements come forward, rather than everything sitting on
+// one flat black:
+//   canvas    page background
+//   surface   nav, mobile menu, sticky chrome
+//   surface-2 cards, menus, dialogs, panels
+//   surface-3 hover / pressed states
+//
+// The many `!important` rules below exist to retrofit pages that still use the
+// old light-only utility classes. As each page is migrated to explicit Tailwind
+// `dark:` variants, its rules here can be deleted.
+
+/*
+  Vuetify writes its light palette to :root and its dark palette to
+  .v-theme--dark. Those selectors have equal specificity, so which one wins
+  depends on Vuetify's own emission order — and the student shell has no <VApp>
+  for Vuetify to class in the first place. Everything styled with
+  rgba(var(--v-theme-*)) therefore has to be pinned here explicitly, or it
+  silently keeps resolving to the light palette.
+
+  Values mirror `dark` in plugins/vuetify/theme.ts. Vuetify expects bare
+  "r,g,b" triplets, not rgb().
+*/
+/*
+  Vuetify emits its own colour utilities with !important — `.bg-white`,
+  `.text-white`, `.bg-grey-*` and friends. Those names collide with Tailwind's,
+  and !important means Vuetify wins over any `dark:` variant. These rules are
+  (0,1,1) + !important, so they outrank Vuetify's (0,1,0) and let the paired
+  `bg-white dark:bg-slate-900` idiom behave as written.
+*/
+html.v-theme--dark .bg-white,
+html.dark .bg-white {
+  /* Vuetify's .bg-white sets BOTH background and an on-colour of #000, and the
+     colour inherits into every child — so the foreground has to be reset too,
+     not just the surface. */
+  background-color: var(--sd-surface) !important;
+  color: var(--sd-text) !important;
+}
+
+html.v-theme--dark .bg-grey-lighten-4,
+html.dark .bg-grey-lighten-4,
+html.v-theme--dark .bg-grey-lighten-5,
+html.dark .bg-grey-lighten-5 {
+  background-color: var(--sd-surface-2) !important;
+}
+
+/* Vuetify's near-black text utilities — unreadable on a dark surface. */
+html.v-theme--dark .text-grey-darken-4,
+html.dark .text-grey-darken-4,
+html.v-theme--dark .text-grey-darken-3,
+html.dark .text-grey-darken-3 {
+  color: var(--sd-text) !important;
+}
+
+html.v-theme--dark .text-grey-darken-2,
+html.dark .text-grey-darken-2,
+html.v-theme--dark .text-grey-darken-1,
+html.dark .text-grey-darken-1,
+html.v-theme--dark .text-grey,
+html.dark .text-grey {
+  color: var(--sd-text-muted) !important;
+}
+
+html.v-theme--dark .text-black,
+html.dark .text-black {
+  color: var(--sd-text) !important;
+}
+
+html.v-theme--dark,
+html.dark {
+  --v-theme-background: 2, 6, 23;
+  --v-theme-on-background: 248, 250, 252;
+  --v-theme-surface: 15, 23, 42;
+  --v-theme-on-surface: 248, 250, 252;
+  --v-theme-surface-variant: 30, 41, 59;
+  --v-theme-on-surface-variant: 226, 232, 240;
+  --v-theme-primary: 77, 156, 194;
+  --v-theme-on-primary: 4, 33, 46;
+  --v-theme-secondary: 117, 173, 221;
+  --v-theme-on-secondary: 4, 33, 46;
+  --v-theme-success: 74, 222, 128;
+  --v-theme-info: 117, 173, 221;
+  --v-theme-warning: 251, 191, 36;
+  --v-theme-error: 248, 113, 113;
+  --v-border-color: 248, 250, 252;
+  --v-border-opacity: 0.14;
+  --v-medium-emphasis-opacity: 0.7;
+  --v-disabled-opacity: 0.4;
+  --v-theme-code: 117, 173, 221;
+
+  --sd-canvas: #020617;
+  --sd-surface: #0f172a;
+  --sd-surface-2: #1e293b;
+  --sd-surface-3: #334155;
+
+  --sd-border: #1e293b;
+  --sd-border-strong: #334155;
+
+  --sd-text: #f1f5f9;
+  --sd-text-muted: #cbd5e1;
+  --sd-text-subtle: #94a3b8;
+
+  // Brand accents, lifted for legibility on dark surfaces
+  --sd-accent: #a2cae9; // azure-300
+  --sd-accent-strong: #75addd; // azure-400
+  --sd-accent-surface: rgb(13 73 97 / 45%); // brand-600 tint
+}
+
+html.v-theme--dark,
+html.dark {
+  body {
+    background: var(--sd-canvas) !important;
+    color: var(--sd-text);
+  }
+}
+
+.v-theme--dark,
+html.dark {
+  // ── Base: default text on dark pages ───────────────────────────────────────
+  .min-h-screen,
+  main {
+    color: var(--sd-text);
+  }
+
+  // ── Navbar ─────────────────────────────────────────────────────────────────
+  // Background and border are intentionally NOT set here — the layout's own
+  // `dark:bg-slate-900/85` + backdrop-blur and `dark:border-slate-800` provide
+  // the glass surface. Only the inherited text colour is seeded.
+  nav,
+  .student-dashboard-nav {
+    color: var(--sd-text);
+  }
+
+  nav {
+    .text-slate-900,
+    .text-slate-800,
+    .text-slate-700,
+    .text-gray-900,
+    .text-gray-800,
+    .text-gray-700 { color: var(--sd-text) !important; }
+
+    .text-slate-600,
+    .text-slate-500,
+    .text-gray-600,
+    .text-gray-500 { color: var(--sd-text-muted) !important; }
+
+    .text-slate-400,
+    .text-gray-400 { color: var(--sd-text-subtle) !important; }
+
+    .border-slate-200,
+    .border-slate-100,
+    .border-gray-100,
+    .border-gray-200 { border-color: var(--sd-border-strong) !important; }
+
+    // Mobile menu panel sits one layer above the canvas
+    .bg-white { background-color: var(--sd-surface) !important; }
+    .bg-slate-50 { background-color: var(--sd-surface-2) !important; }
+  }
+
+  // ── Hover states (layout + pages) ────────────────────────────────────────────
+  .hover\:bg-slate-50:hover,
+  .hover\:bg-white:hover,
+  .hover\:bg-gray-50:hover,
+  .hover\:bg-gray-100:hover,
+  .hover\:\!bg-slate-50:hover {
+    background-color: var(--sd-surface-3) !important;
+    color: var(--sd-text);
+  }
+
+  .hover\:bg-brand-50:hover,
+  .hover\:\!bg-brand-50:hover {
+    background-color: var(--sd-accent-surface) !important;
+  }
+
+  .hover\:bg-red-50:hover,
+  .hover\:\!bg-red-50:hover,
+  .hover\:bg-maple-50:hover,
+  .hover\:\!bg-maple-50:hover {
+    background-color: rgb(127 29 29 / 35%) !important;
+  }
+
+  .hover\:text-\[\#084c61\]:hover,
+  .group:hover .group-hover\:text-\[\#084c61\] {
+    color: var(--sd-accent) !important;
+  }
+
+  .hover\:opacity-80:hover {
+    opacity: 0.9;
+  }
+
+  // Active nav items (mobile) on pages not yet migrated
+  .bg-brand-50 {
+    background-color: var(--sd-accent-surface) !important;
+  }
+
+  // ── Main content ─────────────────────────────────────────────────────────────
+  main,
+  .dashboard-page,
+  .dashboard-wrapper {
+    background-color: transparent;
+    color: var(--sd-text);
+
+    .bg-white,
+    .bg-\[\#f8fafc\] {
+      background-color: var(--sd-surface-2) !important;
+
+      /* Cancel Vuetify's paired `color: #000 !important` on .bg-white */
+      color: var(--sd-text) !important;
+    }
+
+    .bg-slate-50,
+    .bg-gray-50 { background-color: var(--sd-surface) !important; }
+
+    .bg-gray-100 { background-color: var(--sd-surface-2) !important; }
+
+    .border-slate-100,
+    .border-slate-200,
+    .border-gray-100,
+    .border-gray-200,
+    .border-gray-300 { border-color: var(--sd-border-strong) !important; }
+
+    .text-slate-900,
+    .text-slate-800,
+    .text-gray-900,
+    .text-gray-800 { color: var(--sd-text) !important; }
+
+    .text-slate-700,
+    .text-slate-600,
+    .text-gray-700,
+    .text-gray-600 { color: #e2e8f0 !important; }
+
+    .text-slate-500,
+    .text-gray-500 { color: var(--sd-text-muted) !important; }
+
+    .text-slate-400,
+    .text-gray-400 { color: var(--sd-text-subtle) !important; }
+
+    // Notification rows
+    p.text-sm.text-slate-800,
+    .text-slate-800 {
+      color: var(--sd-text) !important;
+    }
+  }
+
+  // ── Vuetify components ─────────────────────────────────────────────────────
+  .v-card {
+    background-color: var(--sd-surface-2) !important;
+    color: var(--sd-text) !important;
+  }
+
+  .v-card-title,
+  .v-card-text,
+  .v-card-subtitle {
+    color: var(--sd-text) !important;
+  }
+
+  .v-list {
+    background-color: var(--sd-surface-2) !important;
+    color: var(--sd-text) !important;
+  }
+
+  .v-list-item {
+    color: var(--sd-text) !important;
+
+    &:hover {
+      background-color: var(--sd-surface-3) !important;
+      color: #ffffff !important;
+    }
+  }
+
+  .v-list-item-title {
+    color: var(--sd-text) !important;
+  }
+
+  .v-list-item:hover .v-list-item-title {
+    color: #ffffff !important;
+  }
+
+  .v-list-item--active {
+    background-color: var(--sd-accent-surface) !important;
+  }
+
+  .v-divider {
+    border-color: var(--sd-border-strong) !important;
+  }
+
+  .v-field {
+    background-color: var(--sd-canvas) !important;
+    color: var(--sd-text) !important;
+  }
+
+  .v-field__input,
+  .v-field__field {
+    color: var(--sd-text) !important;
+  }
+
+  .v-label {
+    color: var(--sd-text-muted) !important;
+  }
+
+  .v-field__outline {
+    color: #475569 !important;
+  }
+
+  .v-field:hover .v-field__outline {
+    color: #64748b !important;
+  }
+
+  .v-field--focused .v-field__outline {
+    color: var(--sd-accent-strong) !important;
+  }
+
+  .v-select__selection-text,
+  .v-autocomplete__selection-text {
+    color: var(--sd-text) !important;
+  }
+
+  .v-chip {
+    background-color: var(--sd-surface-3) !important;
+    color: var(--sd-text) !important;
+  }
+
+  .v-btn--variant-outlined {
+    border-color: #475569 !important;
+    color: var(--sd-text) !important;
+
+    &:hover {
+      background-color: var(--sd-surface-3) !important;
+    }
+  }
+
+  .v-menu > .v-overlay__content,
+  .v-overlay__content .v-list {
+    background-color: var(--sd-surface-2) !important;
+    color: var(--sd-text) !important;
+  }
+
+  /*
+    The rule above exists for bare menus, which have no inner surface of their
+    own. When the menu's content is a VCard the card already paints itself — and
+    because those cards carry a top margin, the wrapper's background showed as a
+    strip above the card and as a halo around its rounded corners, reading as a
+    second card behind the first.
+  */
+  .v-menu > .v-overlay__content:has(> .v-card) {
+    background-color: transparent !important;
+  }
+
+  .v-dialog > .v-overlay__content > .v-card {
+    background-color: var(--sd-surface-2) !important;
+  }
+
+  .v-progress-circular {
+    color: var(--sd-accent-strong) !important;
+  }
+
+  // ── Home page scoped classes ─────────────────────────────────────────────────
+  main {
+    .welcome-card,
+    .section-card {
+      background: var(--sd-surface-2) !important;
+      border-color: var(--sd-border-strong) !important;
+      color: var(--sd-text);
+    }
+
+    .welcome-content { background: var(--sd-surface-2); }
+
+    .welcome-heading,
+    .section-title,
+    .app-info-value,
+    .notice-trigger__title,
+    .timeline__title,
+    .welcome-name {
+      color: var(--sd-text) !important;
+    }
+
+    .welcome-description,
+    .app-info-label,
+    .empty-state__text,
+    .timeline__note,
+    .timeline__meta {
+      color: var(--sd-text-muted) !important;
+    }
+
+    .welcome-description strong { color: var(--sd-text) !important; }
+
+    .welcome-deco {
+      background: var(--sd-surface) !important;
+      border-color: var(--sd-border-strong) !important;
+    }
+
+    .deco-chip {
+      background: var(--sd-surface-2) !important;
+      border-color: #475569 !important;
+      color: var(--sd-accent) !important;
+    }
+
+    .tab-pill {
+      background: var(--sd-surface) !important;
+      border-color: #475569 !important;
+      color: #e2e8f0 !important;
+
+      &:hover {
+        background: var(--sd-surface-3) !important;
+        border-color: var(--sd-accent-strong) !important;
+        color: var(--sd-text) !important;
+      }
+
+      &--active {
+        background: #0d4961 !important;
+        border-color: #0d4961 !important;
+        color: #fff !important;
+      }
+    }
+
+    .app-info-bar {
+      background: var(--sd-surface) !important;
+      border-color: var(--sd-border-strong) !important;
+    }
+
+    .notice-trigger:hover,
+    .notice-body {
+      background: var(--sd-surface-3) !important;
+      color: var(--sd-text);
+    }
+
+    .timeline__dot { border-color: var(--sd-surface-2) !important; }
+
+    .timeline__line {
+      background: linear-gradient(180deg, var(--sd-surface-3) 0%, rgb(51 65 85 / 30%) 100%) !important;
+    }
+  }
+
+  // ── Application detail ───────────────────────────────────────────────────────
+  .ai-tab-btn {
+    color: #e2e8f0 !important;
+
+    &:hover {
+      background: var(--sd-surface-3) !important;
+      color: #ffffff !important;
+    }
+  }
+
+  .ai-tab-active {
+    background: var(--sd-accent-surface) !important;
+    color: var(--sd-accent) !important;
+  }
+
+  .ai-panel,
+  .ai-info-card,
+  .ai-detail-row,
+  .ai-tab-bar {
+    background: var(--sd-surface-2) !important;
+    border-color: var(--sd-border-strong) !important;
+    color: var(--sd-text) !important;
+  }
+
+  // ── Vuetify data tables ──────────────────────────────────────────────────────
+  // VDataTable renders its own cell classes rather than plain th/td, so the
+  // generic table rules below never reach it.
+  .v-data-table {
+    background-color: transparent !important;
+    color: var(--sd-text) !important;
+  }
+
+  .v-data-table__td,
+  .v-data-table__th,
+  .v-data-table-header__content,
+  .v-data-table-footer,
+  .v-data-table-footer__items-per-page,
+  .v-data-table-footer__info {
+    color: var(--sd-text) !important;
+  }
+
+  .v-data-table__thead,
+  .v-data-table__th {
+    background-color: var(--sd-surface) !important;
+  }
+
+  .v-data-table__tr:hover > .v-data-table__td {
+    background-color: var(--sd-surface-3) !important;
+  }
+
+  .v-data-table__td,
+  .v-data-table__th {
+    border-color: var(--sd-border-strong) !important;
+  }
+
+  // ── Tables ───────────────────────────────────────────────────────────────────
+  table {
+    color: var(--sd-text);
+
+    thead th {
+      background-color: var(--sd-surface) !important;
+      color: var(--sd-text) !important;
+      border-color: var(--sd-border-strong) !important;
+    }
+
+    tbody tr {
+      border-color: var(--sd-border-strong) !important;
+
+      &:hover {
+        background-color: var(--sd-surface-3) !important;
+      }
+    }
+
+    tbody td {
+      color: var(--sd-text) !important;
+      border-color: var(--sd-border-strong) !important;
+    }
+  }
+
+  // ── Links & footer actions ───────────────────────────────────────────────────
+  a.hover\:bg-slate-50:hover,
+  a.block.hover\:bg-slate-50:hover {
+    background-color: var(--sd-surface-3) !important;
+    color: var(--sd-accent) !important;
+  }
+
+  // Legacy brand hex used by pages not yet migrated to brand tokens
+  .text-\[\#084c61\] {
+    color: var(--sd-accent) !important;
+  }
+
+  // Status colors stay visible
+  .text-red-500,
+  .text-red-600,
+  .\!text-red-600,
+  .text-maple-600,
+  .\!text-maple-600 {
+    color: #f87171 !important;
+  }
+
+  .text-green-500,
+  .text-green-600 { color: #4ade80 !important; }
+
+  .text-yellow-500 { color: #facc15 !important; }
+}
+
+/*
+  Vuetify's success/info hues are chosen for filled chips. Used as tonal-alert
+  text they sit on their own pale tint and land ~3.3:1 — under AA. Vuetify
+  stamps the theme class onto the alert element itself, so this stays scoped to
+  the light theme and leaves the dark palette (already passing) alone.
+*/
+.v-alert.v-theme--light.text-success {
+  color: #15803d !important;
+}
+
+.v-alert.v-theme--light.text-info {
+  color: #1d4ed8 !important;
+}
+
+.v-alert.v-theme--light.text-warning {
+  color: #b45309 !important;
+}
+
+/* Same story for tonal chips: the palette tokens are picked for filled chips,
+   so as tinted text they land ~3.3:1 in the light theme. */
+.v-chip.v-theme--light.text-success {
+  color: #15803d !important;
+}
+
+.v-chip.v-theme--light.text-info {
+  color: #1d4ed8 !important;
+}
+
+.v-chip.v-theme--light.text-warning {
+  color: #b45309 !important;
+}
+
+/* And as button text — same tokens, same shortfall on a light surface. */
+.v-btn.v-theme--light.text-success {
+  color: #15803d !important;
+}
+
+.v-btn.v-theme--light.text-info {
+  color: #1d4ed8 !important;
+}
+
+.v-btn.v-theme--light.text-warning {
+  color: #b45309 !important;
+}
+
+/* Required-field asterisks used to be an inline `color: red` — 4.0:1 on white
+   and unchanged on the dark surface. */
+.req-star {
+  color: #dc2626;
+}
+
+html.v-theme--dark .req-star,
+html.dark .req-star {
+  color: #f87171;
+}
+
+/*
+  Dark mode already gives .v-list-item--active an explicit fill (see the
+  --sd-accent-surface rule above); light mode had nothing, so a selected option
+  showed only Vuetify's faint tint overlay. Worse, that overlay is positioned
+  absolutely while .v-list-item__content is static, so it paints *over* the
+  label — lifting the content restores the stacking.
+*/
+.v-list-item__content {
+  position: relative;
+}
+
+.v-theme--light .v-list-item--active {
+  background-color: rgb(13 73 97 / 10%);
+}
+
+.v-theme--light .v-list-item--active .v-list-item-title {
+  color: #0d4961;
+  font-weight: 600;
+}
+

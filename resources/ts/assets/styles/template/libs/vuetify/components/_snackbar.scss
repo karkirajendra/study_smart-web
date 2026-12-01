@@ -1,0 +1,12 @@
+//  snackbar
+
+.v-snackbar {
+  z-index: 9999 !important;
+
+  .v-snackbar__actions {
+    .v-btn {
+      padding-block: 0;
+      padding-inline: 10px;
+    }
+  }
+}

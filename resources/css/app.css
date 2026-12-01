@@ -1,0 +1,87 @@
+@import "@mdi/font/css/materialdesignicons.css";
+@import "tailwindcss";
+
+/*
+  :is() carries the specificity of its most specific argument (a class), so a
+  dark utility lands at (0,2,0) and reliably beats the (0,1,0) base utility it
+  pairs with. With :where() here — zero specificity — `bg-white dark:bg-slate-900`
+  tied at (0,1,0) and `bg-white` won on source order, which silently disabled
+  every dark: utility in the app.
+*/
+@custom-variant dark (&:is(.dark, .dark *, .v-theme--dark, .v-theme--dark *));
+
+/*
+  StudySmart brand tokens — derived from the official logo.
+
+    brand  navy  #0D4961  primary: buttons, active nav, headings
+    azure  blue  #317CBF  links, secondary buttons, info badges, tab underlines
+    maple  red   #EC1E25  accent ONLY: alerts, destructive, key CTAs — use sparingly
+
+  Navy is too dark to serve as a dark-mode page background; dark surfaces use the
+  neutral slate scale and navy appears only as an accent or surface tint.
+*/
+@theme {
+  --color-brand-50: #f0f7fa;
+  --color-brand-100: #dbeaf1;
+  --color-brand-200: #bad6e3;
+  --color-brand-300: #8bbad0;
+  --color-brand-400: #5495b5;
+  --color-brand-500: #34779b;
+  --color-brand-600: #0d4961;
+  --color-brand-700: #0b3d52;
+  --color-brand-800: #0c3243;
+  --color-brand-900: #0d2b39;
+  --color-brand-950: #061c26;
+
+  --color-azure-50: #f1f7fc;
+  --color-azure-100: #e0edf8;
+  --color-azure-200: #c8dff2;
+  --color-azure-300: #a2cae9;
+  --color-azure-400: #75addd;
+  --color-azure-500: #528fd0;
+  --color-azure-600: #317cbf;
+  --color-azure-700: #2a63a0;
+  --color-azure-800: #275383;
+  --color-azure-900: #24476d;
+  --color-azure-950: #182d47;
+
+  --color-maple-50: #fef2f2;
+  --color-maple-100: #fee2e2;
+  --color-maple-200: #fecaca;
+  --color-maple-300: #fca5a5;
+  --color-maple-400: #f87171;
+  --color-maple-500: #f43f43;
+  --color-maple-600: #ec1e25;
+  --color-maple-700: #c81419;
+  --color-maple-800: #a51418;
+  --color-maple-900: #88171a;
+  --color-maple-950: #4a0708;
+
+  /* Page canvas — light mode neutral, per the design system */
+  --color-canvas: #f7f9fa;
+}
+
+/* -----------------------------------------------------------------------
+   Country flag emoji polyfill — fixes Windows where Segoe UI Emoji has
+   no flag glyphs. Loaded via CDN; unicode-range ensures the browser only
+   downloads this font when a flag codepoint is actually on the page.
+   ----------------------------------------------------------------------- */
+@font-face {
+  font-family: "Twemoji Country Flags";
+  unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E0063, U+E0065, U+E0067,
+                 U+E006C, U+E006E, U+E0073-E0074, U+E0077, U+E007F;
+  src: url("https://cdn.jsdelivr.net/npm/country-flag-emoji-polyfill@0.1/dist/TwemojiCountryFlags.woff2")
+       format("woff2");
+  font-display: block; /* hide glyph until font loads (avoids showing raw letters) */
+}
+
+body {
+  font-family: "Twemoji Country Flags", "Inter", "Poppins", sans-serif;
+}
+
+.emoji-flag,
+.country-flag {
+  font-family: "Twemoji Country Flags", "Apple Color Emoji", "Segoe UI Emoji",
+               "Noto Color Emoji", sans-serif;
+  display: inline-block;
+}

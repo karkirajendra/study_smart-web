@@ -1,0 +1,112 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { Link, router, usePage } from '@inertiajs/vue3'
+
+interface Item {
+  id: number; item_type: string; title: string; start_minute: number; end_minute: number
+  planned_minutes: number; actual_minutes: number | null; priority: number | null; reason: string; status: string
+}
+interface Plan {
+  id: number; plan_date: string; planned_minutes: number; capacity_minutes: number; items: Item[]
+  warnings: string[]; deferred: { title: string; reason: string }[]
+}
+interface Deadline { id: number; title: string; deadline: string; remaining_minutes: number }
+
+const props = defineProps<{ date: string; plan: Plan; due_reviews: number; deadlines: Deadline[]; has_subjects: boolean }>()
+const page = usePage()
+
+const clock = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+const typeIcon: Record<string, string> = { task: 'ri-task-line', review: 'ri-stack-line', learning: 'ri-book-open-line' }
+const statusColor: Record<string, string> = { pending: 'default', in_progress: 'info', completed: 'success', skipped: 'warning' }
+
+const done = computed(() => props.plan.items.filter(i => i.status === 'completed').reduce((s, i) => s + (i.actual_minutes ?? i.planned_minutes), 0))
+const progress = computed(() => (props.plan.planned_minutes ? Math.round((100 * done.value) / props.plan.planned_minutes) : 0))
+
+const setStatus = (item: Item, status: string) =>
+  router.patch(route('studysmart.plan.item', item.id), { status }, { preserveScroll: true })
+
+const regenerate = () =>
+  router.post(route('studysmart.plan.regenerate'), { date: props.date }, { preserveScroll: true })
+</script>
+
+<template>
+  <div>
+    <div class="d-flex flex-wrap align-center mb-4 ga-2">
+      <div>
+        <h1 class="text-h5">Today · {{ new Date(date + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' }) }}</h1>
+        <div class="text-body-2 text-medium-emphasis">Your plan uses your availability, deadlines and due flashcards.</div>
+      </div>
+      <v-spacer />
+      <v-btn variant="tonal" prepend-icon="ri-refresh-line" @click="regenerate">Regenerate plan</v-btn>
+    </div>
+
+    <v-alert v-if="!has_subjects" type="info" variant="tonal" class="mb-4">
+      Choose the subjects you are studying to get a plan. <Link :href="route('studysmart.subjects')">Choose subjects</Link>
+    </v-alert>
+    <v-alert v-if="plan.capacity_minutes === 0" type="warning" variant="tonal" class="mb-4">
+      No study time is set for today. <Link :href="route('studysmart.availability')">Add availability</Link>
+    </v-alert>
+    <v-alert v-for="warning in plan.warnings" :key="warning" type="warning" variant="tonal" class="mb-3">{{ warning }}</v-alert>
+
+    <v-row>
+      <v-col cols="12" md="8">
+        <v-card rounded="lg" variant="outlined" class="mb-4">
+          <v-card-item>
+            <v-card-title>Planned study</v-card-title>
+            <v-card-subtitle>{{ plan.planned_minutes }} of {{ plan.capacity_minutes }} minutes planned · {{ done }} done</v-card-subtitle>
+          </v-card-item>
+          <v-card-text>
+            <v-progress-linear :model-value="progress" color="success" rounded height="8" class="mb-4" />
+            <v-empty-state v-if="plan.items.length === 0" headline="Nothing scheduled" text="Add subjects or availability, then regenerate." />
+            <v-list v-else lines="two" density="comfortable">
+              <v-list-item v-for="item in plan.items" :key="item.id" rounded="lg" class="mb-2" :class="{ 'text-decoration-line-through text-medium-emphasis': item.status === 'completed' }">
+                <template #prepend>
+                  <v-icon :icon="typeIcon[item.item_type] ?? 'ri-circle-line'" class="mr-3" />
+                </template>
+                <v-list-item-title>{{ item.title }}</v-list-item-title>
+                <v-list-item-subtitle>
+                  {{ clock(item.start_minute) }}–{{ clock(item.end_minute) }} · {{ item.planned_minutes }} min · {{ item.reason }}
+                </v-list-item-subtitle>
+                <template #append>
+                  <div class="d-flex align-center ga-1">
+                    <v-chip size="small" :color="statusColor[item.status]" variant="tonal" class="mr-1">{{ item.status.replace('_', ' ') }}</v-chip>
+                    <v-btn v-if="item.status === 'pending'" size="small" variant="text" @click="setStatus(item, 'in_progress')">Start</v-btn>
+                    <v-btn v-if="item.status === 'pending' || item.status === 'in_progress'" size="small" color="success" variant="tonal" @click="setStatus(item, 'completed')">Done</v-btn>
+                    <v-btn v-if="item.status === 'pending' || item.status === 'in_progress'" size="small" variant="text" @click="setStatus(item, 'skipped')">Skip</v-btn>
+                  </div>
+                </template>
+              </v-list-item>
+            </v-list>
+          </v-card-text>
+        </v-card>
+
+        <v-card v-if="plan.deferred.length" rounded="lg" variant="outlined">
+          <v-card-item><v-card-title>Not scheduled today</v-card-title></v-card-item>
+          <v-list density="compact">
+            <v-list-item v-for="d in plan.deferred" :key="d.title" :title="d.title" :subtitle="d.reason" />
+          </v-list>
+        </v-card>
+      </v-col>
+
+      <v-col cols="12" md="4">
+        <v-card rounded="lg" variant="outlined" class="mb-4">
+          <v-card-item><v-card-title>Due flashcards</v-card-title></v-card-item>
+          <v-card-text>
+            <div class="text-h4">{{ due_reviews }}</div>
+            <div class="text-body-2 text-medium-emphasis mb-3">cards ready to review today</div>
+            <v-btn :to="route('studysmart.reviews')" color="primary" variant="tonal" block>Review cards</v-btn>
+          </v-card-text>
+        </v-card>
+
+        <v-card rounded="lg" variant="outlined">
+          <v-card-item><v-card-title>Upcoming deadlines</v-card-title></v-card-item>
+          <v-list density="compact">
+            <v-list-item v-for="d in deadlines" :key="d.id" :title="d.title" :subtitle="`${d.deadline} · ${d.remaining_minutes} min left`" />
+            <v-list-item v-if="deadlines.length === 0" title="No open deadlines" />
+          </v-list>
+          <v-card-actions><v-btn :to="route('studysmart.tasks')" variant="text">Manage tasks</v-btn></v-card-actions>
+        </v-card>
+      </v-col>
+    </v-row>
+  </div>
+</template>

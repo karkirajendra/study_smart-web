@@ -1,0 +1,35 @@
+@use './variables/variables' as *;
+@use './base' as *;
+@use './_table' as *;
+
+
+.v-btn {
+      text-transform: none !important;
+}
+
+/*
+  Vuetify ships the ress reset with $layers: false, so it lands in the author
+  origin *unlayered* — and unlayered declarations outrank every cascade layer
+  regardless of specificity. Tailwind v4 emits its utilities into
+  @layer utilities, so on a plain <button> the reset's
+
+      color: inherit; background-color: transparent; border-style: none;
+
+  silently beat any bg-*, text-* or border-* utility. `revert-layer` from an
+  unlayered rule rolls these three properties back to the last real layer
+  (utilities), so an authored utility applies while a button with no utility
+  falls through to Tailwind's preflight and keeps the reset's appearance.
+
+  The selector is deliberately bare. Every :not() clause would add its own
+  specificity — the first cut used six of them, scoring (0,6,1) and so
+  outranking component rules like .notice-trigger, stripping the styling they
+  set on purpose. At (0,0,1) this ties the reset it is countering and loses to
+  any class-based rule, so Vuetify's .v-* components and our own scoped styles
+  keep their appearance; only utility-driven buttons change.
+*/
+button {
+  border-style: revert-layer;
+  background-color: revert-layer;
+  color: revert-layer;
+}
+

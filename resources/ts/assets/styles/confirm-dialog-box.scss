@@ -1,0 +1,60 @@
+/*
+  vue3-confirm-dialog-box teleports to <body>, so scoped layout styles cannot
+  reliably reach it. Keep its palette controlled by the same html theme classes
+  toggled in useDashboardTheme/AuthLayout instead of the browser colour scheme.
+*/
+:root,
+html.v-theme--light,
+html:not(.dark):not(.v-theme--dark) {
+  --vc-title-color: #0f172a;
+  --vc-message-color: #475569;
+  --vc-overlay-background-color: rgb(15 23 42 / 50%);
+  --vc-container-box-shadow: 0 24px 60px rgb(15 23 42 / 18%);
+  --vc-base-background-color: #ffffff;
+  --vc-button-color: #0d4961;
+  --vc-button-background-color: #ffffff;
+  --vc-button-border-color: #e2e8f0;
+  --vc-button-background-color-disabled: #f8fafc;
+  --vc-button-background-color-hover: #f8fafc;
+  --vc-primary-button-background: #0d4961;
+  --vc-primary-button-color: #ffffff;
+  --vc-input-background-color: #f8fafc;
+  --vc-input-background-color-focus: #ffffff;
+  --vc-input-border-color: #cbd5e1;
+  --vc-input-border-color-focus: #317cbf;
+  --vc-border-radius: 8px;
+  --vc-border-radius-sm: 8px;
+}
+
+html.v-theme--dark,
+html.dark {
+  --vc-title-color: #f8fafc;
+  --vc-message-color: #cbd5e1;
+  --vc-overlay-background-color: rgb(2 6 23 / 72%);
+  --vc-container-box-shadow: 0 24px 70px rgb(0 0 0 / 42%);
+  --vc-base-background-color: #1e293b;
+  --vc-button-color: #75addd;
+  --vc-button-background-color: #1e293b;
+  --vc-button-border-color: #334155;
+  --vc-button-background-color-disabled: #0f172a;
+  --vc-button-background-color-hover: #334155;
+  --vc-primary-button-background: #4d9cc2;
+  --vc-primary-button-color: #04212e;
+  --vc-input-background-color: #0f172a;
+  --vc-input-background-color-focus: #111827;
+  --vc-input-border-color: #475569;
+  --vc-input-border-color-focus: #75addd;
+}
+
+.vc-container {
+  border: 1px solid var(--vc-button-border-color);
+}
+
+.vc-btn-primary:hover:not(:disabled) {
+  background-color: #317cbf;
+}
+
+html.v-theme--dark .vc-input:focus,
+html.dark .vc-input:focus {
+  box-shadow: 0 0 0 3px rgb(117 173 221 / 18%);
+}
