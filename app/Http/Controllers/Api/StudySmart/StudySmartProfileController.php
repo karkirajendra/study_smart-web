@@ -56,6 +56,10 @@ class StudySmartProfileController extends Controller
             $user->email_verified_at = null;
         }
         $user->save();
+        if ($emailChanged) {
+            // Sign-in needs a verified address, so the new one gets a verification link straight away.
+            $user->sendEmailVerificationNotification();
+        }
 
         $changes = [];
         foreach ($before as $field => $old) {

@@ -8,7 +8,7 @@ This record reports what was run and what it showed, including results where the
 
 | Suite | Tests | Assertions | Result |
 | --- | --- | --- | --- |
-| Feature (`tests/Feature/StudySmart`) and Unit (`tests/Unit/StudySmart`) | 147 | 1204 | all pass |
+| Feature (`tests/Feature/StudySmart`) and Unit (`tests/Unit/StudySmart`) | 148 | 1207 | all pass |
 
 Run with: `php vendor/bin/phpunit`
 

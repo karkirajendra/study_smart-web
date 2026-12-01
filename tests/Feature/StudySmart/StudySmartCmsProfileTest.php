@@ -236,6 +236,16 @@ class StudySmartCmsProfileTest extends TestCase
         $this->assertDatabaseHas('ss_audit_logs', ['action' => 'profile.updated', 'actor_id' => $this->student->id]);
     }
 
+    public function test_changing_email_unverifies_it_and_sends_a_new_verification_link(): void
+    {
+        Sanctum::actingAs($this->manager);
+
+        $this->putJson('/api/v1/studysmart/profile', ['name' => 'Manager', 'email' => 'new-address@example.test'])->assertOk();
+
+        $this->assertNull($this->manager->fresh()->email_verified_at);
+        $this->assertDatabaseHas('ss_mail_logs', ['template_key' => 'auth.verify_email', 'recipient' => 'new-address@example.test']);
+    }
+
     public function test_two_factor_can_be_set_up_and_turned_off_from_the_profile(): void
     {
         Sanctum::actingAs($this->manager);
