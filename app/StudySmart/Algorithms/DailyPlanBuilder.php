@@ -133,7 +133,9 @@ final class DailyPlanBuilder
                 $deferred[] = [
                     'ref_id' => $candidate['id'],
                     'title' => $candidate['title'],
-                    'reason' => 'Insufficient time after urgent work and the revision reserve, or the window is too fragmented.',
+                    'reason' => $capacity === 0
+                        ? 'No study time is set for this day.'
+                        : 'Insufficient time after urgent work and the revision reserve, or the window is too fragmented.',
                 ];
             }
         }

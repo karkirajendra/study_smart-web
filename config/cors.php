@@ -25,10 +25,13 @@ return [
 
     'allowed_origins' => [],
 
-    'allowed_origins_patterns' => array_filter(array_map('trim', explode(',', env(
-        'CORS_ALLOWED_ORIGINS_PATTERNS',
-        '#^https?://localhost(:[0-9]+)?$#'
-    )))),
+    // Local development: the student app on localhost and the admin on localhost or the loopback address.
+    // Extra patterns (comma separated) can be added with CORS_ALLOWED_ORIGINS_PATTERNS.
+    'allowed_origins_patterns' => [
+        '#^https?://localhost(:[0-9]+)?$#',
+        '#^https?://127\\.0\\.0\\.1(:[0-9]+)?$#',
+        ...array_filter(array_map('trim', explode(',', (string) env('CORS_ALLOWED_ORIGINS_PATTERNS', '')))),
+    ],
 
     'allowed_headers' => ['*'],
 
