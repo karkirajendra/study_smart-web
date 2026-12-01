@@ -108,6 +108,7 @@ final class DailyPlanBuilder
                     'title' => $candidate['title'],
                     'minutes' => $candidate['duration'],
                     'priority' => $candidate['priority'],
+                    'components' => $candidate['components'] ?? null,
                     'reason' => $candidate['reason'] ?? 'Selected by priority optimisation within remaining time.',
                     'start' => $start,
                     'end' => $start + $candidate['duration'],

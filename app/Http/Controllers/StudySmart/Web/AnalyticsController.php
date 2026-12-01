@@ -27,6 +27,7 @@ class AnalyticsController extends Controller
         $titles = Topic::query()->pluck('title', 'id');
 
         return Inertia::render('Analytics', [
+            'rhythm' => app(\App\Services\StudySmart\Review\StudyRhythm::class)->forUser($user, \Carbon\CarbonImmutable::now('UTC')),
             'mastery' => TopicMastery::query()->where('user_id', $user->id)->get()->map(fn (TopicMastery $m) => [
                 'topic' => $titles[$m->topic_id] ?? 'Topic '.$m->topic_id,
                 'mastery' => $m->mastery !== null ? round((float) $m->mastery, 1) : null,

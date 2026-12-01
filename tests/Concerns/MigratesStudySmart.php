@@ -25,6 +25,7 @@ trait MigratesStudySmart
             'database/migrations/2026_12_02_000005_create_ss_notifications_table.php',
             'database/migrations/2026_12_03_000001_create_ss_mail_logs_table.php',
             'database/migrations/2026_12_03_000002_add_reminders_and_dedupe_keys.php',
+            'database/migrations/2026_12_04_000001_add_explanation_and_completion_time.php',
         ] as $path) {
             (require base_path($path))->up();
         }

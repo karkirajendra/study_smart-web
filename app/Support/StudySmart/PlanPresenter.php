@@ -30,6 +30,7 @@ final class PlanPresenter
                 'actual_minutes' => $item->actual_minutes,
                 'priority' => $item->priority,
                 'reason' => $item->reason,
+                'explanation' => $item->explanation,
                 'status' => $item->status,
             ])->all(),
         ];

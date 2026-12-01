@@ -149,6 +149,7 @@ class StudyPlanService
                 'priority' => $score['priority'],
                 'order' => $index,
                 'type' => 'learning',
+                'components' => $score['components'],
                 'reason' => $mastery === null
                     ? "Diagnostic needed: no assessment yet; topic importance {$topic->importance}."
                     : sprintf('Mastery %.1f%%; topic importance %d.', $mastery, $topic->importance),
@@ -201,6 +202,7 @@ class StudyPlanService
                     'planned_minutes' => $item['minutes'],
                     'priority' => $item['priority'],
                     'reason' => $item['reason'],
+                    'explanation' => $item['components'] ?? null,
                     'status' => 'pending',
                 ]);
             }
@@ -365,6 +367,7 @@ class StudyPlanService
         return DB::transaction(function () use ($item, $status, $actualMinutes) {
             if ($status === 'completed') {
                 $item->actual_minutes = $actualMinutes ?? $item->planned_minutes;
+                $item->completed_at = now();
             }
             $item->status = $status;
             $item->save();

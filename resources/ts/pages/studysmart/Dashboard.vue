@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { Link, router, usePage } from '@inertiajs/vue3'
 
+interface Components { weakness: number; urgency: number; importance: number; revision: number }
 interface Item {
   id: number; item_type: string; title: string; start_minute: number; end_minute: number
   planned_minutes: number; actual_minutes: number | null; priority: number | null; reason: string; status: string
+  explanation: Components | null
 }
 interface Plan {
   id: number; plan_date: string; planned_minutes: number; capacity_minutes: number; items: Item[]
@@ -12,7 +14,15 @@ interface Plan {
 }
 interface Deadline { id: number; title: string; deadline: string; remaining_minutes: number }
 
-const props = defineProps<{ date: string; plan: Plan; due_reviews: number; deadlines: Deadline[]; has_subjects: boolean }>()
+const props = defineProps<{ date: string; plan: Plan; due_reviews: number; deadlines: Deadline[]; has_subjects: boolean; missed: { count: number; minutes: number } }>()
+const openWhy = ref<number | null>(null)
+const factors: { key: keyof Components; label: string; hint: string }[] = [
+  { key: 'weakness', label: 'Weakness', hint: '100 minus your mastery; unknown topics count as 50' },
+  { key: 'urgency', label: 'Urgency', hint: 'Due today or overdue is 100; falls by 10 for each day away' },
+  { key: 'importance', label: 'Importance', hint: 'Set by the content team for this topic' },
+  { key: 'revision', label: 'Revision', hint: 'Share of this topic\'s cards that are due' },
+]
+const catchUp = () => router.post(route('studysmart.plan.catch-up'), {}, { preserveScroll: true })
 const page = usePage()
 
 const clock = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
@@ -47,6 +57,10 @@ const regenerate = () =>
       No study time is set for today. <Link :href="route('studysmart.availability')">Add availability</Link>
     </v-alert>
     <v-alert v-for="warning in plan.warnings" :key="warning" type="warning" variant="tonal" class="mb-3">{{ warning }}</v-alert>
+    <v-alert v-if="missed.count > 0" type="info" variant="tonal" class="mb-3" prepend-icon="ri-restart-line">
+      You missed {{ missed.count }} item(s) ({{ missed.minutes }} min) in the last week.
+      <template #append><v-btn size="small" variant="text" @click="catchUp">Catch up today</v-btn></template>
+    </v-alert>
 
     <v-row>
       <v-col cols="12" md="8">
@@ -66,7 +80,16 @@ const regenerate = () =>
                 <v-list-item-title>{{ item.title }}</v-list-item-title>
                 <v-list-item-subtitle>
                   {{ clock(item.start_minute) }}–{{ clock(item.end_minute) }} · {{ item.planned_minutes }} min · {{ item.reason }}
+                  <v-btn v-if="item.explanation" size="x-small" variant="text" class="ml-1" @click.stop="openWhy = openWhy === item.id ? null : item.id">Why this?</v-btn>
                 </v-list-item-subtitle>
+                <div v-if="openWhy === item.id && item.explanation" class="mt-2 ml-1" style="max-width: 420px">
+                  <div class="text-caption mb-1">Priority {{ item.priority }} of 100, from four factors:</div>
+                  <div v-for="f in factors" :key="f.key" class="mb-1">
+                    <div class="d-flex justify-space-between text-caption"><span :title="f.hint">{{ f.label }}</span><span>{{ Math.round(item.explanation[f.key]) }}</span></div>
+                    <v-progress-linear :model-value="item.explanation[f.key]" height="6" rounded color="primary" />
+                  </div>
+                  <div class="text-caption text-medium-emphasis">Weights: weakness 40%, urgency 30%, importance 20%, revision 10%.</div>
+                </div>
                 <template #append>
                   <div class="d-flex align-center ga-1">
                     <v-chip size="small" :color="statusColor[item.status]" variant="tonal" class="mr-1">{{ item.status.replace('_', ' ') }}</v-chip>

@@ -9,6 +9,8 @@ use App\Http\Controllers\StudySmart\Web\CmsController;
 use App\Http\Controllers\StudySmart\Web\DashboardController;
 use App\Http\Controllers\StudySmart\Web\LearningController;
 use App\Http\Controllers\StudySmart\Web\NotificationController;
+use App\Http\Controllers\StudySmart\Web\WeeklyReviewController;
+use App\Http\Controllers\StudySmart\Web\CatchUpController;
 use App\Http\Controllers\StudySmart\Web\PlanController;
 use App\Http\Controllers\StudySmart\Web\ProfileController;
 use App\Http\Controllers\StudySmart\Web\ReviewController;
@@ -57,6 +59,9 @@ Route::prefix('studysmart')->name('studysmart.')->group(function () {
         Route::post('flashcards/{flashcard}/rate', [ReviewController::class, 'rate'])->name('reviews.rate');
 
         Route::get('analytics', [AnalyticsController::class, 'index'])->name('analytics');
+
+        Route::get('review/week', [WeeklyReviewController::class, 'show'])->name('review.week');
+        Route::post('plan/catch-up', [CatchUpController::class, 'apply'])->name('plan.catch-up');
 
         Route::get('notifications', [NotificationController::class, 'index'])->name('notifications');
         Route::post('notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');

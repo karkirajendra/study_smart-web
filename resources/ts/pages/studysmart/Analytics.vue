@@ -1,9 +1,12 @@
 <script setup lang="ts">
 interface MasteryRow { topic: string; mastery: number | null; evidence: number }
 interface Deadline { id: number; title: string; deadline: string; remaining_minutes: number }
-defineProps<{
+interface Rhythm { matrix: number[][]; max: number; total: number }
+const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const shade = (n: number) => (n === 0 ? 'transparent' : `rgba(37, 99, 235, ${0.15 + 0.85 * (n / props.rhythm.max)})`)
+const props = defineProps<{
   mastery: MasteryRow[]; study_minutes: number; completion_rate: number | null; items_finished: number
-  revision_backlog: number; deadlines: Deadline[]
+  revision_backlog: number; deadlines: Deadline[]; rhythm: Rhythm
 }>()
 </script>
 
@@ -23,6 +26,21 @@ defineProps<{
         </v-card>
       </v-col>
     </v-row>
+
+    <v-card rounded="lg" variant="outlined" class="pa-4 mt-4">
+      <v-card-item>
+        <v-card-title>Your study rhythm</v-card-title>
+        <v-card-subtitle>When you finish work, in your time zone, over the last four weeks ({{ rhythm.total }} items)</v-card-subtitle>
+      </v-card-item>
+      <div v-if="rhythm.total === 0" class="text-body-2 text-medium-emphasis">Complete a few plan items and your pattern appears here.</div>
+      <div v-else class="rhythm">
+        <div v-for="(row, di) in rhythm.matrix" :key="di" class="d-flex align-center mb-1 ga-1">
+          <div class="text-caption" style="width: 36px">{{ days[di] }}</div>
+          <div v-for="(n, h) in row" :key="h" :title="`${days[di]} ${h}:00 — ${n} done`" :style="{ background: shade(n) }" class="rhythm-cell" />
+        </div>
+        <div class="d-flex text-caption text-medium-emphasis ml-10">00 · · · · · 06 · · · · · 12 · · · · · 18 · · · · · 23</div>
+      </div>
+    </v-card>
 
     <v-row class="mt-2">
       <v-col cols="12" md="7">
@@ -55,3 +73,13 @@ defineProps<{
     </v-row>
   </div>
 </template>
+
+<style scoped>
+.rhythm-cell {
+  width: 100%;
+  min-width: 10px;
+  height: 16px;
+  border-radius: 3px;
+  border: 1px solid rgba(100, 116, 139, 0.15);
+}
+</style>

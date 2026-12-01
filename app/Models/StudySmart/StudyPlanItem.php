@@ -23,11 +23,18 @@ class StudyPlanItem extends Model
         'actual_minutes',
         'priority',
         'reason',
+        'explanation',
+        'completed_at',
         'status',
     ];
 
     public function plan(): BelongsTo
     {
         return $this->belongsTo(StudyPlan::class);
+    }
+
+    protected function casts(): array
+    {
+        return ['explanation' => 'array', 'completed_at' => 'datetime'];
     }
 }
